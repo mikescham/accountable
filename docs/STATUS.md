@@ -1,1 +1,1 @@
-The project has not yet started.
+The MVP intent has been clarified with the user in `docs/intent.md`: one salesperson on a team, hundreds of records, equal priority for follow-ups, contacts and pipeline, required matching links, archiving instead of hard deletion, and actual close dates set by stage changes. Implementation has not yet started.
