@@ -1,0 +1,158 @@
+# Accountable MVP specification
+
+## Concerns and decisions to validate
+
+1. **Archived parents can still have active children.** Archiving an organization or contact preserves all links without cascading. Active records may therefore show an archived organization or main contact. The UI must label that state clearly, and forms must prevent *new* links to archived records.
+2. **People can move between organizations.** A contact and a deal keep the organization chosen at creation. If a person moves, create a new contact at the new organization, even if it represents the same person. The old contact, deals, and activity history stay linked to the original organization. A deal's main contact may change to another contact at that same organization.
+3. **“Funnel” can mean historical conversion or current pipeline.** This MVP will show the current value in each open stage, labeled as such. It will not imply that the chart measures how many deals ever passed through a stage.
+4. **Google Fonts conflict with offline use if loaded from Google's servers.** The three brand font families must be bundled with the app so the UI works and looks right without a connection.
+5. **Dates depend on the computer's local time zone.** “Today,” overdue follow-ups, and stage-change close dates use the local calendar date of the computer running Accountable. Persist event timestamps in UTC and render them in local time.
+6. **There is no sign-in in the MVP.** The local backend must listen on the computer's loopback interface by default, so other devices on the network cannot reach the CRM accidentally.
+
+## Goal and scope
+
+Build a local, single-user sales CRM for one salesperson on a team, with hundreds of records. Reviewing follow-ups, managing contacts and interactions, and tracking the pipeline and forecast have equal priority. The MVP has five sections: Dashboard, Organizations, Contacts, Deals, and Pipeline.
+
+The app must work without internet access after installation. There is no sign-in, multi-user sharing, mobile layout, dark mode, integration, import/export, custom stages or fields, AI, or non-USD currency in this version.
+
+## Navigation and page behavior
+
+- Use persistent desktop navigation for the five sections. Each section has a clear title, primary action, loading state, empty state, and actionable error state.
+- The Dashboard is the landing route. Organization, contact, and deal names in lists and cards open their detail pages. Linked records on detail pages are clickable, including archived records.
+- Organizations, Contacts, and Deals each have an active table and an archived view. Each table supports text search, click-to-sort column headings with a visible direction, add, edit, and archive on each row. Search and sort operate over the full matching dataset, not just the visible page. Use pagination or equivalent bounded rendering so hundreds of records stay usable.
+- The archive action opens a confirmation dialog that names the record, says it will disappear from active lists while linked records remain, and offers Cancel and Archive. Archived rows offer Restore. Archived records are read-only until restored, but remain readable from links and archived views.
+- Forms show required fields, inline validation, and a clear error message if a save fails. Keep entered values after validation or network errors. Cancel leaves data unchanged.
+- Links to archived records show an “Archived” badge. Selectors used to create links list only active records. Existing archived links may remain when unrelated fields are edited; changing a deal's main contact requires a valid active replacement at its existing organization.
+- Mouse drag and drop is the main pipeline interaction. Provide a visible keyboard or menu action to move a deal to a stage and to change its order, so the same work is possible without dragging.
+
+### Dashboard
+
+Show these sections together, with figures that update after mutations without requiring a browser refresh:
+
+- Summary cards for open pipeline value, expected revenue, open deal count, and overdue follow-up count.
+- A line chart of deals won per month and a bar chart of USD won revenue per month, both for the current month and previous five calendar months. Empty months show zero.
+- A funnel-style chart of **current open deal value by stage** in the order New, Qualified, Proposal, Negotiation. Give exact values in text or accessible tooltips. The chart is a current-state view, not a historical conversion rate.
+- Recent activity, newest first, combining user-entered activities and automatic deal-stage events. Show its subject and timestamp; omit archived activities.
+- Follow-ups split into Overdue (before today) and Upcoming (today through the next seven days), ordered by date. A Done action removes the task immediately. Completed and archived activities never appear. A link opens the owning contact or deal.
+
+### Organizations
+
+- Active table: name, industry, website, counts of active contacts and active deals, plus actions. Search name, industry, website, and notes; sort the displayed columns.
+- Detail: organization fields, notes, linked contacts, and linked deals. Show archived linked records with badges, not silently omit them. Provide edit and archive actions.
+
+### Contacts
+
+- Active table: name, organization, email, phone, status, plus actions. Search name, organization, email, phone, and job title; filter by Lead, Qualified, or Customer; sort displayed columns. Archived view supports the same search and status filter.
+- Detail: contact fields, organization link, related deals where this contact is the main contact, and a newest-first timeline. The timeline contains activities linked directly to this contact and stage events recorded while this contact was the deal's main contact, with the deal named on each event.
+- The detail page can log a note, call, or email with a description, occurrence date/time, and optional follow-up date. It can edit or archive its user-entered activities and mark a follow-up Done. An archived-activity view on the timeline allows restoration.
+
+### Deals
+
+- Active table: name, organization, main contact, stage, USD value, probability, expected close date, actual close date, plus actions. Search name, organization, and main contact; sort displayed columns. An open deal with an expected close date before today is visibly marked Late. Archived view supports search and sorting too.
+- Detail: all deal fields, links to organization and main contact, and a newest-first timeline of activities linked to this deal plus automatic stage events. Provide activity logging, editing, archiving, restoration, and Done as on a contact.
+- The edit form shows the organization as read-only, allows a different main contact from that organization, and allows a manual probability. Choosing a different stage applies that stage's default probability. Editing other fields, including probability, without changing stage keeps the current probability.
+
+### Pipeline
+
+- Six columns in this order: New, Qualified, Proposal, Negotiation, Won, Lost. Active deals appear as cards in their current stage. Each card shows name, organization, USD value, expected close date, probability, and a Late marker when applicable.
+- A card can be dropped at any position in any column, including its own. The resulting stage and order persist after refresh and restart. Moving stages applies the new stage's default probability and records a stage event. Reordering within one column does not change probability or create a stage event.
+- Each open-stage column shows its active deal count, total value, and expected revenue. Won and Lost columns show their active deal count and total closed value, labeled Won value or Lost value; they do not contribute to open totals. The board header shows open pipeline value and expected revenue.
+- Each column has an Add deal action that starts a new deal at that stage. The deal still requires an active organization and a matching active main contact.
+
+## Records and rules
+
+Organizations, contacts, deals, and activities have a stable ID, creation and update timestamps, and an optional archived timestamp. Archive and restore change that timestamp; neither operation deletes a row or cascades to related rows. An archived record is excluded from active lists. Restoring it returns it to the active list with its links intact. Editing archived records requires restoring them first. Stage events have stable IDs and timestamps but cannot be edited or archived.
+
+| Record | Fields and validation | Relationships |
+| --- | --- | --- |
+| Organization | Required name; optional website, industry, notes. Trim text input. | Has many contacts and deals. |
+| Contact | Required name, organization, and status (`Lead`, `Qualified`, `Customer`); optional email, phone, job title. Validate email format when present. | Belongs to exactly one organization, fixed after creation. May be the main contact of many deals. |
+| Deal | Required name, organization, main contact, stage, USD value, probability, and expected close date. Value is nonnegative; probability is an integer from 0 to 100. Actual close date is system managed. | Organization is fixed after creation. Main contact may change but must belong to that organization. |
+| Activity | Required type (`Note`, `Call`, `Email`), subject (one contact or one deal), description, and occurrence timestamp; optional follow-up date; Done flag defaults false. | Belongs to exactly one contact **or** one deal. |
+| Stage event | Deal, previous stage, new stage, main-contact ID at the time of the change, occurrence timestamp. Created automatically and immutable. | Belongs to one deal; displayed in deal, relevant contact, and recent-activity timelines. |
+
+Use integer cents for stored USD values and decimal-safe arithmetic for calculations. Display money with `USD` or `$` and two decimal places consistently; chart axes may abbreviate amounts if full values remain available. Never use floating-point storage for money.
+
+### Stage and close-date rules
+
+| Stage | Default probability | Open? |
+| --- | ---: | --- |
+| New | 10% | Yes |
+| Qualified | 25% | Yes |
+| Proposal | 50% | Yes |
+| Negotiation | 75% | Yes |
+| Won | 100% | No |
+| Lost | 0% | No |
+
+- New deals receive the selected stage's default probability unless the user explicitly enters another valid probability. A stage change resets any prior manual override to the destination stage's default.
+- Entering Won or Lost sets actual close date to today's local date. Moving between Won and Lost resets it to the day of that move. Reopening a closed deal clears actual close date. A change that leaves the stage unchanged leaves actual close date unchanged. Closed deals must have an actual close date; open deals must not.
+- Each real stage change produces one stage event with its old and new stages, including moves into or out of Won/Lost. Creating or reordering a deal does not produce one.
+- A contact's organization and a deal's organization cannot change after creation, even when no deals are linked or the record is restored from archive. Show these fields as read-only on edit forms and reject attempted API changes with a field-specific error. A deal's main contact can change only to an active contact at its fixed organization. A person at a new organization is represented by a new contact record; duplicate names or email addresses across contact records are allowed.
+
+### Metric definitions
+
+- **Open deal:** active deal in New, Qualified, Proposal, or Negotiation. Won, Lost, and archived deals are excluded from all open-pipeline metrics.
+- **Open pipeline value:** sum of the USD values of open deals.
+- **Expected revenue:** for each open deal, round `value × probability / 100` to the nearest cent, then sum the rounded amounts. Use the same calculation on the dashboard, board, and stage columns.
+- **Won deals and won revenue:** active deals currently in Won, counted and summed by actual close month. A reopened, lost, or archived deal no longer contributes. The six-month chart includes a deal only when its actual close date falls in that window.
+- **Current-stage funnel:** sum of active open deal values separately for each open stage; it uses each deal's current stage and does not count a deal more than once.
+- **Late deal:** active open deal whose expected close date is before today. Today is not late.
+- **Follow-up task:** active activity with a follow-up date and Done=false. Overdue is before today; Upcoming is today through seven days from today, inclusive. Activities with later dates appear when they enter that window. An activity can be Done even if its follow-up date is later.
+
+## Data and API design
+
+- Use the stack in `docs/TECH_STACK.md`: React, TypeScript, Vite in `frontend/`; FastAPI, Python 3.12, SQLAlchemy Core, and SQLite in `backend/`; JSON over a local HTTP API. Keep the database in a local file. Seed realistic sample data only when the database is new.
+- Bind the development backend to loopback by default. The frontend talks only to that local backend; do not make the no-auth API reachable from the local network by default.
+- Use database foreign keys, check constraints, and indexes for common filters and sorts. Enforce cross-record rules and stage transitions in backend transactions. The API, not the UI, is the source of truth for validation and metrics.
+- Keep ordering explicit per stage in persistent storage. Perform a card move and the position updates it affects in one transaction. The frontend updates its board promptly and reconciles with the API response; on failure it restores the prior state and shows an error.
+- `npm run dev` starts frontend and backend together; `npm run seed` explicitly replaces the working database with the sample data. Document both in `docs/STATUS.md`. Do not modify the course `README.md`.
+
+### HTTP API contract
+
+Expose JSON under `/api`. Keep record IDs opaque and stable; clients must not infer order or type from an ID. Dates use `YYYY-MM-DD`, timestamps use UTC ISO 8601, money fields use integer cents (for example `value_cents`), and probability fields use integer percentages. Stage, contact status, activity type, and activity subject type use lowercase enum values in JSON; the UI renders readable labels. Server-generated fields such as IDs, timestamps, stage events, and actual close date are returned by the API and cannot be set by clients. The API returns the saved resource after a successful mutation, so the UI can reconcile its state.
+
+| Resource | Endpoints | Required behavior |
+| --- | --- | --- |
+| Organizations | `GET, POST /api/organizations`; `GET, PATCH /api/organizations/{id}`; `POST /api/organizations/{id}/archive`; `POST /api/organizations/{id}/restore` | List, read, create, edit, archive, restore. Detail reads work for archived records. |
+| Contacts | Same collection, detail, archive, and restore pattern under `/api/contacts` | Create requires an active organization. Updates cannot change `organization_id`. |
+| Deals | Same collection, detail, archive, and restore pattern under `/api/deals` | Create requires an active organization and active main contact at that organization. Updates cannot change `organization_id`; a replacement main contact must be active and at that organization. Stage changes apply the close-date and probability rules. |
+| Activities | Same collection, detail, archive, and restore pattern under `/api/activities` | Create requires exactly one active contact or deal subject. `PATCH` handles field edits and setting `done` to true or false. Changing an activity's subject requires an active replacement. |
+| Pipeline | `GET /api/pipeline`; `POST /api/deals/{id}/move` | Read ordered active cards and totals. Move body contains `stage` and zero-based `position`; clamp a position beyond the last card to the end. Return the moved deal and affected column order/totals. A move to the same stage at a different position only reorders. |
+| Timelines | `GET /api/contacts/{id}/timeline`; `GET /api/deals/{id}/timeline` | Return activities and stage events in one newest-first sequence, with type and subject information. Accept an archived-activities filter for restoration views. |
+| Dashboard | `GET /api/dashboard` | Return summary figures, six monthly count/revenue buckets, current-stage funnel buckets, recent activity, and overdue/upcoming tasks using the metric definitions above. |
+
+List endpoints accept `q`, `sort`, `direction=asc|desc`, `page` (starting at 1), `page_size` (default 25, maximum 100), and `archive=active|archived` (default active). Contacts additionally accept `status` and `organization_id`; deals accept `stage`, `organization_id`, and `main_contact_id`; activities accept `subject_type` and `subject_id`. The server allowlists sortable fields. A list response contains `items`, `total`, `page`, and `page_size`; `total` is the count after filters and before pagination. Use a stable ID tie-breaker for equal sort values. Detail and timeline endpoints remain readable when their parent record is archived.
+
+Return `201` for create, `200` for reads and successful updates/actions, `404` for an unknown ID, `422` for invalid fields or query values, and `409` when current record state prevents an action (for example, linking to a newly archived record). Errors have a stable `code`, human-readable `message`, and `fields` map when a specific input is at fault. Reject attempts to change a fixed organization or to send a mismatched main contact. Never partially apply a failed mutation. Stage events are read-only and have no write endpoint.
+
+## Visual design and accessibility
+
+- Light desktop layout: page background `#F0F4F5`, rounded white panels and cards without one-edge borders. Use Midnight `#073B4C` for primary text. Keep gradients restrained.
+- Bundle Instrument Sans for headings and body, Instrument Serif sparingly for a tagline or quote, and JetBrains Mono for numbers, code, and identifiers. Provide system fallbacks. Fonts must not depend on runtime access to Google Fonts.
+- Use Sea Green `#06D6A0` as primary, Marigold `#FFC145` as secondary, Coral `#F78C6B` as tertiary, Cerulean `#118AB2` for information, and Raspberry `#EF476F` for alerts. Put Midnight text on Sea Green, Marigold, and Coral; white text on Cerulean and Raspberry. Use Sea Green, Marigold, Coral, then Cerulean and Raspberry when series need distinct colors. Darken bright brand colors when used as small text on light surfaces.
+- Use plain business English, short labels, and no exclamation marks. Always show currency on money values. Communicate Late, Done, Archived, errors, and chart meaning with text as well as color.
+- Inputs, table sorting, dialogs, activity actions, and pipeline moves must be keyboard usable with visible focus. Give controls accessible names; expose chart values in adjacent text or an accessible table. Do not rely on color alone for stage or status.
+- Design for laptop and desktop widths, including horizontal scrolling where a wide data table needs it. Phone layout is outside the MVP.
+
+## Sample data
+
+- Seed organizations from several industries; contacts across all three statuses; deals in all six stages, with won and lost dates across recent months, future expected closes, and late open deals; and activities with recent history plus overdue, due-soon, later, and completed follow-ups. Include a few archived records so restore flows are visible. Use believable USD values and organization/contact links.
+
+## Testing strategy
+
+`npm test` runs the frontend Vitest suite, backend pytest suite, and Playwright end-to-end suite with installed Google Chrome. Playwright starts and stops the app itself. Backend and browser tests use dedicated disposable SQLite databases; frontend unit tests mock the API. Tests must never read, reset, or alter the user's working database. Use controlled dates and a fixed local time zone in tests so overdue, monthly, and close-date expectations do not change with the clock.
+
+| Layer | What it proves |
+| --- | --- |
+| Backend tests | API validation and status codes; required and immutable organization links; archived-link rejection; archive/restore without cascading; stage probability and actual-close-date transitions; one event per stage change; move ordering; exact cent-based metrics; follow-up date windows; seed/reset behavior on a disposable database. |
+| Frontend tests | Form validation and retained input on error; status filters, search/sort controls, archive confirmation, Done action, late and archived labels, chart value labels, and keyboard-accessible pipeline controls. Mock the API where these are component behaviors. |
+| Browser end-to-end tests | Start with sample data, visit all five sections, create/edit/archive/restore each record kind, log and complete a follow-up, change and reorder a deal, confirm dashboard changes, then refresh and restart to verify persistence. Include a rejected mismatched contact and a rejected attempt to change a fixed organization. |
+| Manual browser review | At desktop sizes, inspect each screen and primary action as a salesperson would, including empty and error states, keyboard navigation, chart readability, and the browser console. Run with external network access disabled to verify local fonts and offline use. |
+
+## MVP quality gates
+
+- **Functional:** All `npm test` suites pass. Each success criterion in `docs/intent.md` is demonstrated in the real-browser walkthrough. No uncaught exception, unexpected failed local API call, or browser-console error remains in the walkthrough.
+- **Data integrity:** No successful API operation leaves a deal with a mismatched main contact, changes a contact's or deal's organization, loses a linked record during archive/restore, or creates duplicate stage events for one change. Dashboard and board sums match API values to the cent. Changes survive refresh and app restart; only the explicit seed command resets the working data.
+- **Usability:** At 1280×800 and 1440×900 desktop viewports, all primary actions remain reachable; wide tables may scroll horizontally. Every action has a visible result or error. Search, sort, filters, archive, restore, follow-up completion, and stage moves work with a keyboard. Do not rely on color alone for state. Normal text has at least 4.5:1 contrast, and large text and control boundaries at least 3:1.
+- **Scale:** With a disposable dataset of at least 500 organizations, 500 contacts, 500 deals, and 2,000 activities, active tables, pipeline, and dashboard become usable within two seconds of navigation on a typical development laptop once the server is running. Record the machine and observed timings when checking this gate; investigate any route that misses it.
+- **Offline and isolation:** Once dependencies and fonts are installed, normal app use makes no external network request. `npm test` leaves the working database untouched. `npm run dev` and `npm run seed` work on Mac, Linux, and Windows as specified in `docs/TECH_STACK.md`.

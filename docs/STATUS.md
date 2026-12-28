@@ -1,1 +1,3 @@
-The MVP intent has been clarified with the user in `docs/intent.md`: one salesperson on a team, hundreds of records, equal priority for follow-ups, contacts and pipeline, required matching links, archiving instead of hard deletion, and actual close dates set by stage changes. Implementation has not yet started.
+The MVP intent has been clarified with the user in `docs/intent.md`: one salesperson on a team, hundreds of records, equal priority for follow-ups, contacts and pipeline, required matching links, archiving instead of hard deletion, and actual close dates set by stage changes.
+
+The MVP requirements and design are documented in `docs/spec.md`, with concerns and decisions at the top, an HTTP API contract, a testing strategy, and measurable MVP quality gates. Contact and deal organizations are fixed after creation; a person at a different organization gets a new contact record. Implementation has not yet started.
