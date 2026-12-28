@@ -6,6 +6,8 @@ Source amendment after that baseline: the user's migration clarification is now 
 
 Approved archive amendment after that baseline: the user accepted keeping archived Won deals in historical monthly counts/revenue, independently managing existing activities under archived subjects, and preserving business state/links when restoring records, with restored deals appended to their original stage and no stage event. The earlier rule excluding archived wins from historical metrics is superseded. `intent.md` and `spec.md` now reflect this decision. Keep existing IDs stable: affected groups include `NAV-04`, `NAV-05`, `ACT-02`, `ACT-03`, `DATA-02`, `DATA-04`, `PIPE-02`, `MET-03`, `MET-06`, and `DASH-03`; all remain planned and need the updated acceptance cases below. Record the committed source revision when available.
 
+Browser amendment: the user authorized installed Chromium as an alternative to Google Chrome for Playwright. The plan, specification and stack now reflect this decision. `QA-01` retains its ID and remains planned; no browser verification has run.
+
 **Current state: every entry below is planned. No application implementation or verification evidence exists.** The checks listed here describe future proof; they are not passing test results. Review this initial register against the source before implementation and at final acceptance. The source documents remain authoritative.
 
 ## How to maintain the register
@@ -159,7 +161,7 @@ Sources: [Testing strategy](spec.md#testing-strategy), [MVP quality gates](spec.
 
 | ID | Acceptance checks | Phases | Planned proof |
 | --- | --- | --- | --- |
-| QA-01 | `npm test` runs Vitest, pytest and Playwright with installed Google Chrome; any suite failure fails the command; Playwright owns startup/shutdown without a pre-running app. | 1, 6 | M clean invocation and failure propagation; retained suite reports. |
+| QA-01 | `npm test` runs Vitest, pytest and Playwright with installed Chromium or Google Chrome; any suite failure fails the command; Playwright owns startup/shutdown without a pre-running app. | 1, 6 | M clean invocation and failure propagation; retained suite reports. |
 | QA-02 | Backend/browser tests use disposable databases; frontend tests mock API; no test reads/resets/alters working data; control dates/time zone for repeatable overdue/month/close-date cases. | 1–6 | Test fixture/configuration review, isolated execution and negative path guard checks using disposable sentinel files. |
 | QA-03 | Each required backend/frontend/browser testing-strategy behavior has a concrete case; complete full CRM and persistence walkthrough with no uncaught exceptions, unexpected local request failures, or console errors; all suites pass at delivery revision. | 2–6 | B/A/F reports; E1–E10; M eight intent criteria. |
 | QA-04 | At 1280×800 and 1440×900, review every screen/action plus empty/error states, keyboard workflows and chart readability; text contrast ≥4.5:1 and large text/control boundaries ≥3:1; every action shows a result/error. | 4–6 | M recorded viewport/contrast/keyboard review; E9. |
@@ -182,6 +184,17 @@ Each criterion requires both its mapped checks and an observed salesperson walkt
 | 8. Real-browser use of every screen/action with clean console | QA-03–QA-04, all workflow IDs above | E1–E10 plus documented manual walkthrough, not automated passes alone. |
 
 ## Delivery entries and coverage report
+
+### Phase 1 acceptance-case inventory
+
+These cases are planned, not passing tests. Requirements extending beyond Phase 1 retain their later cases in the register above.
+
+- `ENV-01.a`: root npm workspace contains a React/TypeScript/Vite frontend. `ENV-01.b`: Python 3.12, uv, FastAPI and SQLAlchemy Core are configured at the documented paths. `ENV-01.c`: frontend exchanges JSON with the local API; persistence remains for Phase 2.
+- `ENV-02.a`: `npm run dev` starts and stops both processes. `ENV-02.b`: prerequisites and daily startup are documented separately. `ENV-02.c`: reset and all three operating systems remain to be verified in Phases 2 and 6. `ENV-02.d`: course README remains unchanged.
+- `ENV-03.a`: both development listeners bind loopback. `ENV-03.b`: `/api` is proxied locally. `ENV-03.c`: offline operation requires the Phase 6 network check.
+- `ENV-04.a`: explicit working and test database paths are distinct. `ENV-04.b`: a test run preserves a working-file sentinel. Persistence, initialization and upgrades remain for Phases 2 and 6.
+- `QA-01.a`: `npm test` invokes Vitest, pytest and Playwright. `QA-01.b`: failure of each suite produces a nonzero exit. `QA-01.c`: Playwright starts and stops the application with no existing server and uses installed Chromium or Google Chrome. `QA-01.d`: browser smoke loads the local shell.
+- `QA-02.a`: backend and browser fixtures use disposable directories and reject the working database path. `QA-02.b`: frontend tests mock API requests. `QA-02.c`: test time and timezone are controlled. `QA-02.d`: sentinel contents are unchanged after the suites.
 
 No delivery entries yet. All IDs above are planned; verified requirements: **0**. No phase has passed its implementation exit gate. Before marking any entry verified, attach all implementation and evidence fields defined above. Report state counts and uncovered acceptance cases in `STATUS.md` at each phase exit.
 

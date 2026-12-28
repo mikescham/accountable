@@ -10,6 +10,9 @@ The approved archive changes are reflected in the intent, spec, plan, and existi
 
 ## Development handoff
 
+- **Browser prerequisite amendment:** the user authorized installed Chromium or Google Chrome for Playwright. Chromium is available at `/usr/bin/chromium` on this Linux environment. No browser test has run. The plan, spec, stack and `QA-01` register entry reflect this change.
+- **Implementation preparation:** Phase 1 cases for `ENV-01`–`ENV-04` and `QA-01`/`QA-02` are enumerated in the register but remain unimplemented and unverified. The source-to-register audit is not complete. Next: finish the section-by-section audit, then scaffold Phase 1 and its proof tests in plan order. Python 3.12 is installed under `~/.local/share/uv/python/`; Node is v26.15.1 and uv is 0.13.13. No services or databases were started. No commits were made, per user instruction.
+
 - **Current phase:** planning complete; implementation phases 1–6 have not started. The register has 70 requirement groups: 70 planned, 0 in progress, 0 implemented, 0 verified, and 0 blocked. Individual acceptance cases still need enumeration before each group is implemented.
 - **Source baseline:** `743b7ffc67443c340e541945e6d6f3a67b0ef00b` (`Design: mockup chosen`). This is a design baseline, not a verified application checkpoint. No implementation checkpoint exists yet.
 - **Pending documentation:** `docs/plan.md` and `docs/traceability.md` are new files; `docs/STATUS.md`, `docs/intent.md`, `docs/spec.md`, and `docs/TECH_STACK.md` are modified. Changes after the source baseline document migration requirements and the approved archive behavior. Planning changes are not committed. Inspect the current Git diff/status on resumption because this note may become stale.

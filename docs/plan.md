@@ -19,7 +19,7 @@ This is the implementation plan for the MVP in [docs/intent.md](intent.md) and [
 | `frontend/src/features/organizations/`, `frontend/src/features/contacts/`, `frontend/src/features/deals/`, `frontend/src/features/activities/` | Searchable active/archived lists, linked detail pages, validation, archive/restore, and activity/follow-up workflows. |
 | `frontend/src/features/pipeline/`, `frontend/src/features/dashboard/` | Ordered six-stage board, drag and keyboard movement, totals, monthly charts, current-stage funnel, recent activity, and follow-up tasks. |
 | `backend/tests/`, `frontend/src/**/*.test.ts`, `frontend/src/**/*.test.tsx`, `frontend/src/test/` | Backend unit/API tests and frontend Vitest component tests with isolated fixtures and mocked APIs. |
-| `playwright.config.ts`, `e2e/`, `e2e/fixtures/` | Google Chrome browser tests, controlled time, disposable databases, app lifecycle, and persistence verification. |
+| `playwright.config.ts`, `e2e/`, `e2e/fixtures/` | Chromium or Google Chrome browser tests, controlled time, disposable databases, app lifecycle, and persistence verification. |
 | `docs/STATUS.md` | Completed milestones, installation prerequisites, working run/reset/test commands, validation results, and remaining limitations. |
 | `docs/traceability.md` | Stable requirement IDs, specification sources, phase ownership, planned checks, implementation links, and verification state. Created during planning; maintained with every implementation increment. |
 | `docs/evidence/` | During implementation, retain dated verification records tied to a code revision, exact test cases/results, and manual review artifacts. Include environment and reproduction details; exclude working CRM data and secrets. |
@@ -40,7 +40,7 @@ Keep IDs stable when requirements change. Record the source change and decision,
 
 1. Set up the root npm workspace, Python environment, React/Vite frontend, and FastAPI backend. Choose established libraries for routing, server state, tables, charts, and accessible drag and drop.
 2. Implement portable process orchestration using Node and uv; bind frontend and backend to loopback and proxy `/api` locally. Document installation prerequisites separately from the one-command daily startup.
-3. Establish explicit working/test database paths, temporary test directories, controlled clocks, and a fixed test time zone. Playwright must own startup and shutdown and use installed Google Chrome.
+3. Establish explicit working/test database paths, temporary test directories, controlled clocks, and a fixed test time zone. Playwright must own startup and shutdown and use installed Chromium or Google Chrome.
 4. Wire `npm test` to Vitest, pytest, and Playwright, with a nonzero result if any suite fails. Add a minimal startup/browser smoke check.
 
 Exit evidence: the local shell loads through `npm run dev`; test startup/shutdown works without an existing server, and the working database is untouched.
@@ -146,7 +146,7 @@ The recovery objective is that another developer can determine what is complete,
 
 # Proof
 
-The following tests are planned, not implemented or executed. `npm test` will run frontend Vitest, backend pytest, and Playwright Test using installed Google Chrome. Backend/API and browser tests use dedicated disposable SQLite files; frontend unit tests mock the API. Use controlled dates and a fixed local time zone, with explicit boundary-time-zone cases. No test may read or reset the user's working database.
+The following tests are planned, not implemented or executed. `npm test` will run frontend Vitest, backend pytest, and Playwright Test using installed Chromium or Google Chrome. Backend/API and browser tests use dedicated disposable SQLite files; frontend unit tests mock the API. Use controlled dates and a fixed local time zone, with explicit boundary-time-zone cases. No test may read or reset the user's working database.
 
 ## Requirement coverage and completion gate
 
@@ -192,7 +192,7 @@ At the first implementation checkpoint and before final acceptance, rehearse a h
 - Pipeline controls support keyboard/menu stage changes and positioning, per-column creation, optimistic success reconciliation, failure rollback, and unchanged-stage reorder semantics.
 - Dashboard renders all six months including zeros, accessible exact chart values, the current-state funnel label, correct task groups, and refreshed server values after mutations.
 
-## End-to-end tests — Playwright and Google Chrome
+## End-to-end tests — Playwright and Chromium or Google Chrome
 
 1. **Startup/navigation:** start the app automatically against a fresh disposable database, land on Dashboard, visit all five sections, and verify sample coverage, clickable records, and loading/empty/error states.
 2. **Organizations:** create, search, sort, paginate, edit, cancel/confirm archive, find in the archived view, read through links, and restore. Verify the confirmation explains that existing active contacts/deals and follow-ups remain active; linked records survive and active counts stay correct.

@@ -168,7 +168,7 @@ The mockups define the visual layout. The page behavior, accessibility and data 
 
 ## Testing strategy
 
-`npm test` runs the frontend Vitest suite, backend pytest suite, and Playwright end-to-end suite with installed Google Chrome. Playwright starts and stops the app itself. Backend and browser tests use dedicated disposable SQLite databases; frontend unit tests mock the API. Tests must never read, reset, or alter the user's working database. Use controlled dates and a fixed local time zone in tests so overdue, monthly, and close-date expectations do not change with the clock.
+`npm test` runs the frontend Vitest suite, backend pytest suite, and Playwright end-to-end suite with installed Chromium or Google Chrome. Playwright starts and stops the app itself. Backend and browser tests use dedicated disposable SQLite databases; frontend unit tests mock the API. Tests must never read, reset, or alter the user's working database. Use controlled dates and a fixed local time zone in tests so overdue, monthly, and close-date expectations do not change with the clock.
 
 | Layer | What it proves |
 | --- | --- |
