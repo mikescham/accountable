@@ -127,6 +127,13 @@ Return `201` for create, `200` for reads and successful updates/actions, `404` f
 
 ## Visual design and accessibility
 
+**Flow is the selected MVP design.** Use its Midnight navigation bar, Sea Green active tab, typography and spacing across all five sections.
+
+- Follow the [Flow dashboard](mockups/flow-dashboard.html) for the four summary cards, horizontal funnel showing current open value by stage, and monthly charts. Keep follow-ups and recent activity in the right column.
+- Follow the [Flow pipeline](mockups/flow-pipeline.html) for the summary and stage breakdown above the six columns. Show each deal’s probability as both a bar and a percentage.
+
+The mockups define the visual layout. The page behavior, accessibility and data rules in this specification apply to the working app.
+
 - Light desktop layout: page background `#F0F4F5`, rounded white panels and cards without one-edge borders. Use Midnight `#073B4C` for primary text. Keep gradients restrained.
 - Bundle Instrument Sans for headings and body, Instrument Serif sparingly for a tagline or quote, and JetBrains Mono for numbers, code, and identifiers. Provide system fallbacks. Fonts must not depend on runtime access to Google Fonts.
 - Use Sea Green `#06D6A0` as primary, Marigold `#FFC145` as secondary, Coral `#F78C6B` as tertiary, Cerulean `#118AB2` for information, and Raspberry `#EF476F` for alerts. Put Midnight text on Sea Green, Marigold, and Coral; white text on Cerulean and Raspberry. Use Sea Green, Marigold, Coral, then Cerulean and Raspberry when series need distinct colors. Darken bright brand colors when used as small text on light surfaces.
