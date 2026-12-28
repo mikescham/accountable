@@ -5,6 +5,8 @@ This project will use the following high level technical stack:
 
 The frontend gets its data from the backend's JSON API. The backend keeps the data in a local SQLite database file, using SQLAlchemy Core with no raw SQL, and fills it with the sample data when the database is new.
 
+Use Alembic for versioned schema migrations, with SQLAlchemy Core metadata and Alembic operations rather than handwritten SQL. Commit migration revisions with the code. Startup applies pending migrations before serving the app; existing data is preserved and is never replaced with samples during an upgrade. Sample-data initialization and the explicit seed/reset command remain separate from migrations.
+
 Prefer popular, well-supported libraries to custom code, such as for the data tables, the charts and the drag-and-drop pipeline. Don't hand-roll what a mature library does well.
 
 For now it runs locally. Later, Supabase will provide sign-in and the database, and the app will be deployed to Render.
