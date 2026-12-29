@@ -1,0 +1,26 @@
+# Acceptance increment, 2026-12-29
+
+Source is base commit `df49dde45d560400ed723edde55425668e69de7f` plus the uncommitted implementation. The [SHA-256 manifest](2026-12-29-source-sha256.txt) identifies 84 source, configuration and test files in this working tree. The user requested no commits. Tests use a fixed instant `2026-06-12T12:00:00Z`, `TZ=UTC`, installed Chromium, loopback servers and disposable SQLite files. Platform: Linux, Node 26.15.1, Python 3.12.12, Chromium `/usr/bin/chromium`.
+
+## Current results
+
+| IDs and check | Command and observed result |
+| --- | --- |
+| `API-02`, `API-05`, `API-07` route/query matrix | `UV_CACHE_DIR=/tmp/accountable-uv-cache uv run --no-sync pytest -q backend/tests/test_api_contract.py`: exit 0, 31 passed. New `test_api_02_every_collection_and_detail_route_has_saved_json` checks each resource's collection/detail/archive/restore paths, archived collection membership and unknown-ID reads/edits. New `test_api_05_collection_rejects_invalid_query_for_every_resource` checks invalid sort, direction, page, page size, archive and unknown parameter on each of the four resources with stable error envelopes. |
+| `API-05` pagination bounds | `UV_CACHE_DIR=/tmp/accountable-uv-cache uv run --no-sync pytest -q backend/tests/test_lists.py`: exit 0, 8 passed. New `test_api_05_default_and_max_page_sizes_count_before_pagination` creates 101 disposable records and checks default 25, maximum 100, page two, full filtered total and stable order. |
+| `QA-01`–`QA-03`, current full suite | `npm test`: exit 0, 1 runner test, 9 Vitest, 185 pytest, and 28 Chromium cases passed; Chromium completed in 58.7s. This run includes the API matrix, 101-record pagination boundary and expanded dashboard case. |
+| `VIS-05`, browser workflows, `MIG-02`, second viewport | `ACCOUNTABLE_TEST_MODE=1 ACCOUNTABLE_DATABASE_PATH=/tmp/accountable-1440-final.sqlite3 ACCOUNTABLE_TEST_NOW=2026-06-12T12:00:00Z ACCOUNTABLE_TEST_WIDTH=1440 ACCOUNTABLE_TEST_HEIGHT=900 TZ=UTC npx playwright test`: exit 0, 28 passed in 57.8s. The accessibility cases audit both 1280×800 and 1440×900 within each run. The database was disposable. |
+| `QA-05` scale | The latest measured first-visible-item data and hardware are in [workflow evidence](2026-12-28-workflow-increment.md). All observed values were under two seconds, with the board at 1.398–1.708s. This measures first relevant content visible after navigation, not complete usability. |
+| `VIS-01`–`VIS-05` visual sample | [Workflow evidence](2026-12-28-workflow-increment.md) links screenshots of all five sections plus contact detail and an activity dialog at both desktop viewports. Automated axe checks passed. The review found and fixed board clipping, favicon loading, detail navigation state and contrast. |
+| `MIG-01`–`MIG-05` and isolation | Backend migration tests cover revision decisions, a real prior-revision upgrade, WAL backups, competing reader/writer processes, failure markers and disposable restoration. A browser test runs actual upgraded and restarted processes. A separate copied-workspace rehearsal restored both lockfiles from local caches, ran the suites and preserved a working-path sentinel; details are in [workflow evidence](2026-12-28-workflow-increment.md). |
+| `DASH-01`–`DASH-02`, `MET-03`, `PIPE-01` | `e2e/smoke.spec.ts` checks all six displayed won count/revenue values and all four funnel amounts against API values. In the same real browser, moving a new deal to Won changes dashboard figures; archive removes it from the Won board column while preserving monthly history; restore returns it to the column without changing that history; moving it to Lost removes its monthly contribution. This expanded case passed inside the full suite at 1280×800 and as a focused case at 1440×900 (exit 0, 1 passed in 5.3s, disposable `/tmp/accountable-dashboard-1440-final.sqlite3`). |
+| Frontend production build | `npm run build --workspace frontend`: exit 0. TypeScript and Vite build passed. The JavaScript chunk is 846.82 kB minified (247.10 kB gzip), above Vite's 500 kB warning threshold; no performance claim follows from this build result. |
+
+## Open acceptance work
+
+- The exhaustive source-to-case inventory and two-way verification of every grouped row in [traceability](../traceability.md) remain open. A passing suite count alone does not verify an entire group; the register still claims zero verified groups.
+- The action-by-action salesperson walkthrough of every state, empty/error view and keyboard path at both sizes is incomplete. Screenshots and automated browser cases cover a substantial subset but are not a full manual record.
+- A manual failed-upgrade restoration using a separately retrieved matching code revision is not complete. The existing source is uncommitted by user request; the copied workspace and disposable automated restore do not prove off-machine recovery.
+- macOS and Windows installation, lifecycle, reset, migration and browser behavior are untested because those platforms are unavailable here. The Linux scale probe is narrower than the full interactive usability gate.
+
+No working CRM database was used as a fixture. No app process from this check is intentionally left running. `README.md` and Git history were not changed.

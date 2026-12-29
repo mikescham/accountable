@@ -8,7 +8,7 @@ Approved archive amendment after that baseline: the user accepted keeping archiv
 
 Browser amendment: the user authorized installed Chromium as an alternative to Google Chrome for Playwright. The plan, specification and stack now reflect this decision. `QA-01` retains its ID and remains planned; no browser verification has run.
 
-**Current state: every entry below is planned. No application implementation or verification evidence exists.** The checks listed here describe future proof; they are not passing test results. Review this initial register against the source before implementation and at final acceptance. The source documents remain authoritative.
+**Current state: implementation is in progress and no complete requirement group is yet verified.** Delivery entries below record partial implementation and evidence; checks without current evidence remain open. Review the register against the source at final acceptance. The source documents remain authoritative.
 
 ## How to maintain the register
 
@@ -183,6 +183,24 @@ Each criterion requires both its mapped checks and an observed salesperson walkt
 | 7. Professional brand-led screens and charts | VIS-01–VIS-05, DASH-02 | M Flow/brand review at both sizes; E9 accessibility. |
 | 8. Real-browser use of every screen/action with clean console | QA-03–QA-04, all workflow IDs above | E1–E10 plus documented manual walkthrough, not automated passes alone. |
 
+## Source section audit
+
+The following index maps source sections to the detailed requirement rows above; each row records phases and planned proof. Clauses within the rows still require individual case enumeration before implementation.
+
+| Source | Requirement IDs |
+| --- | --- |
+| Intent: problem, proposed outcome, affected users, constraints, open questions | ENV-01–ENV-05, NAV-01–NAV-06, QA-03–QA-06 |
+| Intent: five sections, records, sample data, look and feel | ORG-01–ORG-02, CON-01–CON-03, DEAL-01–DEAL-03, ACT-01–ACT-03, DATA-01–DATA-07, STAGE-01–STAGE-03, PIPE-01–PIPE-05, MET-01–MET-06, DASH-01–DASH-03, VIS-01–VIS-05, SEED-01 |
+| Intent: success criteria | Eight-row intent acceptance crosswalk above |
+| Spec: concerns, goal and scope | ENV-03, ENV-05, NAV-04–NAV-05, DATA-02, DATA-04, DATA-07, MET-03–MET-04, VIS-03 |
+| Spec: navigation and dashboard, organizations, contacts, deals, pipeline | NAV-01–NAV-06, DASH-01–DASH-03, ORG-01–ORG-02, CON-01–CON-03, DEAL-01–DEAL-03, ACT-01–ACT-03, PIPE-01–PIPE-05, MET-01–MET-06 |
+| Spec: record and archive rules, record fields, stage and close-date rules, metric definitions | DATA-01–DATA-07, ACT-01–ACT-03, STAGE-01–STAGE-03, PIPE-02, MET-01–MET-06 |
+| Spec: data and API design, migrations | ENV-01–ENV-04, DATA-01–DATA-07, PIPE-02, MIG-01–MIG-05 |
+| Spec: HTTP contract, each resource/method, query and status | API-01–API-07, DATA-03–DATA-04, ACT-01–ACT-03, STAGE-01–STAGE-03, PIPE-02, MET-01–MET-06 |
+| Spec: visual design and accessibility, sample data | VIS-01–VIS-05, NAV-01–NAV-06, DASH-01–DASH-03, PIPE-01–PIPE-05, SEED-01 |
+| Spec: testing strategy and functional, integrity, usability, scale, offline/isolation gates | QA-01–QA-06, MIG-01–MIG-05, DATA-01–DATA-07, STAGE-01–STAGE-03, MET-01–MET-06 |
+| Stack: runtimes, storage, migration, commands, tests, README | ENV-01–ENV-04, DATA-05–DATA-06, MIG-01–MIG-05, QA-01–QA-02, QA-06 |
+
 ## Delivery entries and coverage report
 
 ### Phase 1 acceptance-case inventory
@@ -196,6 +214,28 @@ These cases are planned, not passing tests. Requirements extending beyond Phase 
 - `QA-01.a`: `npm test` invokes Vitest, pytest and Playwright. `QA-01.b`: failure of each suite produces a nonzero exit. `QA-01.c`: Playwright starts and stops the application with no existing server and uses installed Chromium or Google Chrome. `QA-01.d`: browser smoke loads the local shell.
 - `QA-02.a`: backend and browser fixtures use disposable directories and reject the working database path. `QA-02.b`: frontend tests mock API requests. `QA-02.c`: test time and timezone are controlled. `QA-02.d`: sentinel contents are unchanged after the suites.
 
-No delivery entries yet. All IDs above are planned; verified requirements: **0**. No phase has passed its implementation exit gate. Before marking any entry verified, attach all implementation and evidence fields defined above. Report state counts and uncovered acceptance cases in `STATUS.md` at each phase exit.
+### Phase 1 delivery in progress
+
+`ENV-01`–`ENV-04`, `QA-01`, `QA-02`: in progress. Implementation: root `package.json`, `pyproject.toml`, `scripts/dev.mjs`, `scripts/test.mjs`, `backend/app.py`, `backend/config.py`, `frontend/vite.config.ts` and `playwright.config.ts`. Partial cases: `frontend/src/App.test.tsx` (`ENV-01 renders the application shell`), `backend/tests/test_smoke.py::test_env_01_api_returns_json`, `backend/tests/test_config.py` and `e2e/smoke.spec.ts` (`QA-01 starts the shell and proxies the local API`). [Evidence](evidence/2026-12-28-runtime-smoke.md) records commands, environment, dirty source and limitations. Remaining cases include real persistence isolation, controlled clock, suite failure propagation, full process lifecycle and platform checks. None of these grouped requirements is verified.
+
+Additional Phase 1 cases: `scripts/test-runner.test.mjs` checks simulated failure propagation for each suite; `backend/tests/test_clock.py` checks a fixed clock and rejects it outside test mode. See [schema evidence](evidence/2026-12-28-initial-schema.md). Broader timezone, actual subprocess failure and isolation checks remain open.
+
+### Phase 2 initial schema in progress
+
+`MIG-01`, `DATA-01`, `DATA-06`: in progress. Case inventory: `MIG-01.a` empty-to-head migration; `.b` metadata comparison; `.c` named checks and indexes; `.d` single head; `.e` populated historical upgrade with test-only successor until a real successor exists; `.f` reviewed append-only migration and SQLite batch/backfill handling. `DATA-01.a` four record IDs/timestamps/archive fields; `.b` event IDs/timestamp and immutable service/API; `DATA-06.a` enforced foreign keys including matching contact/organization; `.b` value, stage, date, subject and probability checks; `.c` indexes; `.d` failed service mutations roll back. Only the initial schema and some constraint cases have been exercised. Implementation: `backend/schema.py`, `backend/db.py`, `backend/migrations/env.py`, `backend/migrations/versions/71e8e32999d3_initial_schema.py`. Cases: `backend/tests/test_migrations.py::test_mig_01_schema_matches_metadata_and_has_indexes`, `backend/tests/test_migrations.py::test_data_06_constraints_and_relationships`. [Evidence](evidence/2026-12-28-initial-schema.md) lists partial results and limitations. Migration lifecycle, historical upgrade and service behavior remain open.
+
+`MIG-04`: in progress. Cases: `.a` competing process excludes migration; `.b` validated snapshot includes WAL; `.c` manifest records source, target, code and location; `.d` backup failure blocks upgrade; `.e` failed or interrupted migration leaves durable failure and backup artifacts; `.f` startup refuses uncertain state without blind retries. `backend/backup.py` provides the snapshot/manifest component; `backend/tests/test_backup.py` covers a WAL snapshot and preservation of existing artifacts. The helper does not acquire maintenance access or establish safe upgrade sequencing. See [evidence](evidence/2026-12-28-initial-schema.md); all other cases remain open.
+
+### API, service and interface increments
+
+`MIG-02`–`MIG-04`, `SEED-01`, `DATA-02`–`DATA-05`, `DATA-07`, `STAGE-01`–`STAGE-03`, `PIPE-02`, `MET-01`–`MET-03`, `MET-06`, `ACT-02`–`ACT-03`, `API-01`–`API-07`: in progress. Implementation includes `backend/migrate.py`, `backend/seed.py`, `backend/services/records.py`, `backend/schemas.py`, `backend/routes/records.py`, and `backend/routes/insights.py`. Exact partial checks include `backend/tests/test_migration_runner.py`, `test_seed.py`, `test_transitions.py`, `test_archive.py`, `test_ordering.py`, `test_dates.py`, `test_validation.py`, `test_api_contract.py`, `test_lists.py`, `test_timelines.py` and `test_pipeline_dashboard.py`; individual test names carry requirement IDs. The `test_api_02_every_collection_and_detail_route_has_saved_json` and `test_api_05_collection_rejects_invalid_query_for_every_resource` cases now cover all four resource kinds and invalid query parameters. Evidence and remaining limits are recorded in [workflow evidence](evidence/2026-12-28-workflow-increment.md) and [current acceptance evidence](evidence/2026-12-29-acceptance.md). The required full field, archive, recovery and manual browser matrices are not yet complete.
+
+`API-05` also has `backend/tests/test_lists.py::test_api_05_default_and_max_page_sizes_count_before_pagination` for the 25/100/101-record boundary; it passed in the focused lists suite and is included in the current full run.
+
+`NAV-01`–`NAV-06`, `ORG-01`–`ORG-02`, `CON-01`–`CON-03`, `DEAL-01`–`DEAL-03`, `ACT-01`–`ACT-03`, `PIPE-01`–`PIPE-05`, `DASH-01`–`DASH-03`, `VIS-01`–`VIS-05`: in progress. Implementation includes `frontend/src/App.tsx`, `frontend/src/features/Records.tsx`, `frontend/src/features/Pipeline.tsx`, `frontend/src/styles.css` and locally bundled fonts. Partial automated cases are in `frontend/src/App.test.tsx`, `frontend/src/features/Records.test.tsx`, `frontend/src/features/Pipeline.test.tsx` and `e2e/smoke.spec.ts`. [Workflow evidence](evidence/2026-12-28-workflow-increment.md) includes limited visual checks and a scale probe. The full component/browser matrices, accessibility/contrast review and end-to-end salesperson walkthrough remain open.
+
+The expanded `e2e/smoke.spec.ts` `DASH-01 dashboard and board agree after won and archive changes` case checks every displayed monthly chart value and stage funnel amount, plus Won archive/restore and transition to Lost in both dashboard and board. It passed at 1280×800 in `npm test` and in a focused 1440×900 run; see [current acceptance evidence](evidence/2026-12-29-acceptance.md). This adds a concrete case without verifying the broader grouped rows.
+
+Unlisted groups remain planned; verified requirements: **0**. No phase has passed its implementation exit gate. Before marking any entry verified, attach all implementation and evidence fields defined above. Report state counts and uncovered acceptance cases in `STATUS.md` at each phase exit.
 
 Final coverage requires a fresh source-to-register audit and current proof for every in-scope acceptance case. Missing cases, missing links, stale runs, skipped platforms, failures, and blocked requirements remain visible and prevent claiming full delivery.

@@ -77,3 +77,13 @@ Thumbs.db
 logs/
 *.log
 tmp/
+
+# Local migration locks, failure markers and backups
+*.sqlite3.lock
+*.sqlite.lock
+*.db.lock
+*.sqlite3.migration-failed.json
+*.sqlite3.migration-failed.json.*.tmp
+*.sqlite.migration-failed.json*
+*.db.migration-failed.json*
+.accountable-backups/

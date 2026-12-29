@@ -1,6 +1,6 @@
 # Files that change
 
-This is the implementation plan for the MVP in [docs/intent.md](intent.md) and [docs/spec.md](spec.md), using [docs/TECH_STACK.md](TECH_STACK.md). Implementation has not started. Application paths below are proposed; planning changes are documentation only.
+This is the implementation plan for the MVP in [docs/intent.md](intent.md) and [docs/spec.md](spec.md), using [docs/TECH_STACK.md](TECH_STACK.md). Implementation is in progress; see [docs/STATUS.md](STATUS.md) and [docs/traceability.md](traceability.md) for actual coverage and remaining work. Paths below describe intended responsibilities.
 
 | Files | Planned responsibility |
 | --- | --- |
@@ -146,7 +146,7 @@ The recovery objective is that another developer can determine what is complete,
 
 # Proof
 
-The following tests are planned, not implemented or executed. `npm test` will run frontend Vitest, backend pytest, and Playwright Test using installed Chromium or Google Chrome. Backend/API and browser tests use dedicated disposable SQLite files; frontend unit tests mock the API. Use controlled dates and a fixed local time zone, with explicit boundary-time-zone cases. No test may read or reset the user's working database.
+The following tests define the required proof; some cases have been implemented and run, while others remain open as recorded in [docs/STATUS.md](STATUS.md) and [docs/traceability.md](traceability.md). `npm test` runs frontend Vitest, backend pytest, and Playwright Test using installed Chromium or Google Chrome. Backend/API and browser tests use dedicated disposable SQLite files; frontend unit tests mock the API. Use controlled dates and a fixed local time zone, with explicit boundary-time-zone cases. No test may read or reset the user's working database.
 
 ## Requirement coverage and completion gate
 
