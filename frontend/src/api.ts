@@ -12,7 +12,7 @@ export async function api<T = any>(
 ): Promise<T> {
   const response = await fetch(`/api${path}`, {
     ...init,
-    headers: { "Content-Type": "application/json", ...init?.headers },
+    headers: { "Content-Type": "application/json", "X-Accountable-Request": "1", ...init?.headers },
   });
   const data = await response.json();
   if (!response.ok)

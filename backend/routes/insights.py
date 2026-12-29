@@ -24,7 +24,7 @@ class Move(BaseModel):
 
 
 def board(connection):
-    rows = [dict(row) for row in connection.execute(select(deals, organizations.c.name.label('organization_name')).join(organizations, deals.c.organization_id == organizations.c.id).where(deals.c.archived_at.is_(None)).order_by(deals.c.position, deals.c.id)).mappings()]
+    rows = [dict(row) for row in connection.execute(select(deals, organizations.c.name.label('organization_name'), organizations.c.archived_at.label('organization_archived_at')).join(organizations, deals.c.organization_id == organizations.c.id).where(deals.c.archived_at.is_(None)).order_by(deals.c.position, deals.c.id)).mappings()]
     today = clock.today()
     columns = []
     for stage in STAGES:

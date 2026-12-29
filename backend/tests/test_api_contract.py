@@ -45,6 +45,19 @@ def test_api_07_validation_and_no_partial_change(client):
     assert client.get('/api/contacts?status=invalid').status_code == 422
 
 
+def test_cross_origin_form_cannot_archive_or_restore(client):
+    org = client.post('/api/organizations', json={'name': 'Protected'}).json()
+    path = f"/api/organizations/{org['id']}"
+    headers = {'Origin': 'https://attacker.example', 'Content-Type': 'application/x-www-form-urlencoded'}
+    preflight = client.options(path + '/archive', headers={'Origin': 'https://attacker.example', 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'x-accountable-request'})
+    assert 'access-control-allow-origin' not in preflight.headers
+    assert client.post(path + '/archive', headers=headers, content='').status_code == 403
+    assert client.get(path).json()['archived_at'] is None
+    assert client.post(path + '/archive', headers={'Origin': 'http://127.0.0.1:5173', 'X-Accountable-Request': '1'}).status_code == 200
+    assert client.post(path + '/restore', headers=headers, content='').status_code == 403
+    assert client.get(path).json()['archived_at'] is not None
+
+
 def test_data_07_activity_time_is_persisted_as_utc(client):
     org = client.post('/api/organizations', json={'name':'Time'}).json()
     contact = client.post('/api/contacts', json={'name':'Clock', 'organization_id':org['id'], 'status':'lead'}).json()

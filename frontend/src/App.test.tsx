@@ -20,7 +20,7 @@ test("NAV-01 renders navigation and dashboard state", async () => {
           won_months: [],
           overdue: [],
           upcoming: [],
-          recent_activity: [],
+          recent_activity: [{ id: "event", entry_type: "activity", subject_type: "contact", subject_id: "contact", subject_name: "Archived contact", subject_archived: true, description: "Called", occurred_at: "2026-06-12T11:00:00Z" }],
         }),
       }),
   );
@@ -31,4 +31,5 @@ test("NAV-01 renders navigation and dashboard state", async () => {
   expect(
     await screen.findByRole("heading", { name: "Dashboard" }),
   ).toBeTruthy();
+  expect(screen.getByText("Archived")).toBeTruthy();
 });

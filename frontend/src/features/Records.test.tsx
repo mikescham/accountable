@@ -3,11 +3,26 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import { afterEach, expect, test, vi } from "vitest";
-import { RecordForm } from "./Records";
+import { ActivityForm, RecordForm } from "./Records";
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+});
+
+test("editing activity description preserves the exact occurrence timestamp", async () => {
+  const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+  vi.stubGlobal("fetch", fetchMock);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <ActivityForm kind="contacts" subjectId="person" record={{ id: "activity", type: "note", description: "Original", occurred_at: "2026-06-12T11:22:33.123Z", done: false }} close={() => {}} />
+    </QueryClientProvider>,
+  );
+  fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Changed" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+  expect(body.description).toBe("Changed");
+  expect(body).not.toHaveProperty("occurred_at");
 });
 
 test("NAV-06 failed save keeps entered fields and displays the server error", async () => {

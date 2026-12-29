@@ -1,5 +1,14 @@
 The MVP intent has been clarified with the user in `docs/intent.md`: one salesperson on a team, hundreds of records, equal priority for follow-ups, contacts and pipeline, required matching links, archiving instead of hard deletion, and actual close dates set by stage changes.
 
+## Review findings resolved
+
+- Cross-origin forms can invoke bodyless archive and restore endpoints.
+- SQLite journal and WAL sidecars for the working `.sqlite3` database are not ignored by Git.
+- Pipeline organizations and recent-activity subjects lack archived labels.
+- Editing an activity truncates its occurrence timestamp to the minute.
+
+Browser mutations now require a custom request header when an Origin is present; external preflights are not granted. SQLite sidecars are ignored, archived states are shown on pipeline cards and recent activity, and activity edits preserve an unchanged occurrence timestamp. Regression tests cover the request guard, pipeline archive data and label, recent-activity label, and timestamp preservation. On 2026-12-29, `npm test` passed with local networking enabled: 1 runner test, 10 frontend tests, 187 Python tests, and 28 browser tests. The frontend production build also passed. The sandboxed Python test client stalled during async thread setup; the suite passed outside the sandbox.
+
 The MVP requirements and design are documented in `docs/spec.md`, with concerns and decisions at the top, an HTTP API contract, a testing strategy, and measurable MVP quality gates. Contact and deal organizations are fixed after creation; a person at a different organization gets a new contact record. Runtime, persistence, API, and the five-section interface are implemented; acceptance evidence is still being completed.
 
 The implementation plan is documented in [docs/plan.md](plan.md), with four sections covering proposed file changes, six ordered phases, risks, and proof through unit, API integration, end-to-end, and manual acceptance checks. It now includes requirement traceability, evidence gates, source checkpoints, and interruption recovery. [docs/traceability.md](traceability.md) contains the initial requirement register and mapping of all eight intent success criteria. The current runtime scaffold and its partial smoke evidence are recorded below.

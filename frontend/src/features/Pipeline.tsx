@@ -68,7 +68,7 @@ function Card({
           ⠿
         </button>
       </div>
-      <p>{deal.organization_name}</p>
+      <p>{deal.organization_name} {deal.organization_archived_at && <span className="badge">Archived</span>}</p>
       <strong>{money(deal.value_cents)}</strong>
       <p>
         Close {deal.expected_close_date}{" "}
@@ -118,7 +118,7 @@ function DragPreview({ deal }: { deal: RecordData }) {
         <b>{deal.name}</b>
         <span>⠿</span>
       </div>
-      <p>{deal.organization_name}</p>
+      <p>{deal.organization_name} {deal.organization_archived_at && <span className="badge">Archived</span>}</p>
       <strong>{money(deal.value_cents)}</strong>
       <p>
         Close {deal.expected_close_date}{" "}

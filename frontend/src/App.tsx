@@ -269,6 +269,7 @@ function Dashboard() {
                   >
                     {item.subject_name}
                   </Link>
+                  {item.subject_archived && <span className="badge">Archived</span>}
                   <p>
                     {item.entry_type === "stage_event"
                       ? `Moved from ${label(item.previous_stage)} to ${label(item.new_stage)}`

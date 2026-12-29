@@ -1,6 +1,15 @@
 from backend.tests.test_api_contract import client
 
 
+def test_pipeline_reports_archived_organization(client):
+    org = client.post('/api/organizations', json={'name': 'Archived org'}).json()
+    person = client.post('/api/contacts', json={'name': 'Person', 'organization_id': org['id'], 'status': 'lead'}).json()
+    deal = client.post('/api/deals', json={'name': 'Deal', 'organization_id': org['id'], 'main_contact_id': person['id'], 'stage': 'new', 'value_cents': 100, 'expected_close_date': '2026-07-01'}).json()
+    client.post(f"/api/organizations/{org['id']}/archive")
+    cards = client.get('/api/pipeline').json()['columns'][0]['deals']
+    assert next(card for card in cards if card['id'] == deal['id'])['organization_archived_at'] is not None
+
+
 def test_met_01_03_pipeline_and_archived_won_history(client):
     org = client.post('/api/organizations', json={'name': 'Metrics'}).json()
     person = client.post('/api/contacts', json={'name': 'Contact', 'organization_id': org['id'], 'status': 'lead'}).json()

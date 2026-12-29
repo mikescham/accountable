@@ -830,10 +830,13 @@ function ActivityForm({
     const body: RecordData = {
       type: values.type,
       description: values.description,
-      occurred_at: new Date(values.occurred_at).toISOString(),
       follow_up_date: values.follow_up_date || null,
       done: values.done,
     };
+    const originalTime = record && new Date(record.occurred_at)
+      .toLocaleString("sv-SE").slice(0, 16).replace(" ", "T");
+    if (!record || values.occurred_at !== originalTime)
+      body.occurred_at = new Date(values.occurred_at).toISOString();
     if (!record)
       body[kind === "contacts" ? "contact_id" : "deal_id"] = subjectId;
     try {
@@ -1165,4 +1168,4 @@ export function Detail({ kind }: { kind: Kind }) {
     </State>
   );
 }
-export { RecordForm };
+export { ActivityForm, RecordForm };

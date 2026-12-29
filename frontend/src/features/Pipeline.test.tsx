@@ -21,6 +21,7 @@ test("PIPE-04 failed menu move restores the prior board and shows an error", asy
     id: "deal",
     name: "Test deal",
     organization_name: "Org",
+    organization_archived_at: "2026-06-01T00:00:00Z",
     stage: "new",
     value_cents: 100,
     probability: 10,
@@ -69,6 +70,7 @@ test("PIPE-04 failed menu move restores the prior board and shows an error", asy
   );
   const link = await screen.findByRole("link", { name: "Test deal" });
   const article = link.closest("article")!;
+  expect(within(article).getByText("Archived")).toBeInTheDocument();
   fireEvent.click(within(article).getByText("Move deal"));
   fireEvent.change(within(article).getByLabelText("Stage"), {
     target: { value: "won" },
