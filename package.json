@@ -6,11 +6,15 @@
     "frontend"
   ],
   "scripts": {
+    "prepare": "lefthook install",
     "dev": "node scripts/dev.mjs",
     "test": "node scripts/test.mjs",
     "check": "node scripts/check.mjs",
     "check:quick": "node scripts/check.mjs --quick",
     "format": "node scripts/format.mjs",
+    "lint": "eslint frontend && uv run ruff check backend",
+    "typecheck": "tsc -p frontend/tsconfig.json --noEmit && uv run ty check backend",
+    "secrets": "gitleaks dir . --config .gitleaks.toml",
     "seed": "node scripts/seed.mjs"
   },
   "devDependencies": {
@@ -21,6 +25,7 @@
     "eslint": "^9.39.5",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "lefthook": "^2.3.3",
     "prettier": "^3.10.3",
     "typescript-eslint": "^8.79.0"
   }

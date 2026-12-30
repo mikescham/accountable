@@ -1,0 +1,16 @@
+pre-commit:
+  parallel: false
+  commands:
+    format-staged:
+      priority: 1
+      run: node scripts/format-staged.mjs {staged_files}
+      stage_fixed: true
+    lint:
+      priority: 2
+      run: npm run lint
+    types:
+      priority: 3
+      run: npm run typecheck
+    gitleaks:
+      priority: 4
+      run: npm run secrets

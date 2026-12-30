@@ -16,3 +16,5 @@ Update `docs/STATUS.md` when you finish a piece of work
 Run `npm test` from the repository root to run the runner, frontend unit, Python, and end-to-end browser tests. The command exits nonzero if any suite fails.
 
 Run `npm run check` from the repository root for formatting, lint, complexity, type, secret, coverage, and full test checks. Use `npm run check:quick` to omit end-to-end browser tests.
+
+`npm install` installs the Lefthook pre-commit hook. Codex project hooks check `npm run check:quick` at turn end and block `.env` edits; review and trust them in `/hooks` when prompted.

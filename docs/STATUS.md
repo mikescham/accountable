@@ -4,6 +4,8 @@ The product specification is now the current source of product behavior in `docs
 
 Added `npm run check` for frontend formatting, ESLint rules, TypeScript, backend Ruff formatting and lint (including complexity), backend `ty`, gitleaks, and all test suites. `npm run check:quick` runs the same checks without Playwright, and `npm run format` fixes frontend and backend formatting. Frontend Vitest line coverage and backend pytest coverage each require at least 80%. On 2026-12-30, `npm run check` passed: 31 frontend tests at 80.04% line coverage, 187 Python tests at 97.24% coverage, and 28 Playwright tests. ESLint reported one React Hooks informational warning for TanStack Table's non-memoizable `useReactTable()` API; pytest reported the Starlette/httpx deprecation warning.
 
+Lefthook now formats staged frontend and Python files before pre-commit lint, type checks and gitleaks. Codex project hooks run `npm run check:quick` at turn end, allowing one repair continuation, and block edits to `.env`. The pre-commit hook passed with a staged fixture; the Codex stop hook passed the quick check and its one-retry behavior was verified with a simulated failure. The `.env` hook rejected an `.env` patch while allowing `.env.example`.
+
 ## Review findings resolved
 
 - Cross-origin forms can invoke bodyless archive and restore endpoints.
@@ -62,10 +64,10 @@ Accountable requires Node 24 or newer, Python 3.12, uv and an installed Chromium
 
 **Flow is the selected MVP design.** Use the following references for implementation. Summit and Press remain in `docs/mockups/` for comparison.
 
-| Screen | Flow mockup | Playwright screenshot |
-| --- | --- | --- |
+| Screen    | Flow mockup                         | Playwright screenshot             |
+| --------- | ----------------------------------- | --------------------------------- |
 | Dashboard | [HTML](mockups/flow-dashboard.html) | [PNG](mockups/flow-dashboard.png) |
-| Pipeline | [HTML](mockups/flow-pipeline.html) | [PNG](mockups/flow-pipeline.png) |
+| Pipeline  | [HTML](mockups/flow-pipeline.html)  | [PNG](mockups/flow-pipeline.png)  |
 
 The mockups use the same sample data as of June 12, 2026. The pages work offline with the styles, illustration and fonts in `docs/mockups/`. Navigation between the two screens and the expandable Won list work. CRM actions are static. Playwright checked both screens at 1280×800 and 1440×900 and captured the full pages at 1440 pixels wide.
 
