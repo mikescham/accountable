@@ -5,6 +5,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 ## Where to find things
 
 - `docs/spec.md`: the first document to read; it describes the product as it stands today
+- `docs/STANDARDS.md`: standards to follow when making changes
 - `docs/changes/<branch name>/intent.md` and `plan.md`: intent and plan for a change
 - Read only the folder for the current change under `docs/changes/`; don't read other change folders
 - `docs/TECH_STACK.md`: the stack

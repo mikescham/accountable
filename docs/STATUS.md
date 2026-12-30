@@ -20,6 +20,7 @@ The approved archive changes are reflected in the product specification and the 
 ## Documentation organization
 
 - `docs/spec.md` describes the product as it stands and is the first document for agents to read.
+- `docs/STANDARDS.md` is the standards reference for changes and review.
 - Change-specific intent and plans live in `docs/changes/<branch name>/`; MVP intent, plan, and traceability records are in `docs/changes/mvp/`.
 - `AGENTS.md` directs agents to read only the current change folder.
 - `docs/REVIEW.md` requires reviewers to flag code that the product specification does not describe.
