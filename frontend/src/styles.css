@@ -937,8 +937,14 @@ main {
   min-width: 1160px;
 }
 .records-deals td,
-.records-deals th { padding-left: 7px; padding-right: 7px; }
-.records-deals td.row-actions .link-button { margin-right: 6px; gap: 3px; }
+.records-deals th {
+  padding-left: 7px;
+  padding-right: 7px;
+}
+.records-deals td.row-actions .link-button {
+  margin-right: 6px;
+  gap: 3px;
+}
 .record-detail .page-title {
   margin: 3px 0 22px;
   align-items: flex-end;

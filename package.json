@@ -8,11 +8,20 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "test": "node scripts/test.mjs",
+    "check": "node scripts/check.mjs",
+    "check:quick": "node scripts/check.mjs --quick",
+    "format": "node scripts/format.mjs",
     "seed": "node scripts/seed.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.56.0",
-    "prettier": "^3.10.3"
+    "@vitest/coverage-v8": "^4.1.12",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.3",
+    "typescript-eslint": "^8.79.0"
   }
 }

@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Allow the git-ignored local environment file"
+paths = ['''(^|/)\.env$''']

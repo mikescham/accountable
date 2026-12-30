@@ -17,6 +17,7 @@ import {
   label,
   money,
   RecordData,
+  RecordDraft,
   write,
 } from "../api";
 
@@ -165,45 +166,71 @@ function Modal({
   );
 }
 function Display({ field, row }: { field: string; row: RecordData }) {
-  let value =
+  const rawValue =
     row[field] ??
     (field === "organization"
       ? row.organization_name
       : field === "main_contact"
         ? row.main_contact_name
         : null);
-  if (field === "value_cents" && value != null) value = money(value);
-  if (field === "probability" && value != null) value = `${value}%`;
-  if (["stage", "status"].includes(field) && value) value = label(value);
-  if (["stage", "status"].includes(field) && value)
-    return <span className={`record-tag tag-${row[field]}`}>{value}</span>;
+  const value = formatFieldValue(field, rawValue);
+  if ((field === "stage" || field === "status") && typeof rawValue === "string")
+    return <span className={`record-tag tag-${rawValue}`}>{value}</span>;
   if (field === "organization" && row.organization_id)
     return (
-      <>
-        <Link to={`/organizations/${row.organization_id}`}>{value}</Link>{" "}
-        {row.organization_archived_at && (
-          <span className="badge">Archived</span>
-        )}
-      </>
+      <LinkedRecord
+        kind="organizations"
+        id={row.organization_id}
+        name={value}
+        archived={!!row.organization_archived_at}
+      />
     );
   if (field === "main_contact" && row.main_contact_id)
     return (
-      <>
-        <Link to={`/contacts/${row.main_contact_id}`}>{value}</Link>{" "}
-        {row.main_contact_archived_at && (
-          <span className="badge">Archived</span>
-        )}
-      </>
+      <LinkedRecord
+        kind="contacts"
+        id={row.main_contact_id}
+        name={value}
+        archived={!!row.main_contact_archived_at}
+      />
     );
   return (
     <>
-      {value ?? "—"}
+      {value}
       {field === "expected_close_date" && row.late && (
         <>
           {" "}
           <span className="late">Late</span>
         </>
       )}
+    </>
+  );
+}
+
+function formatFieldValue(field: string, value: unknown): string | number {
+  if (field === "value_cents" && typeof value === "number") return money(value);
+  if (field === "probability" && typeof value === "number") return `${value}%`;
+  if ((field === "stage" || field === "status") && typeof value === "string")
+    return label(value);
+  if (typeof value === "string" || typeof value === "number") return value;
+  return "—";
+}
+
+function LinkedRecord({
+  kind,
+  id,
+  name,
+  archived,
+}: {
+  kind: "organizations" | "contacts" | "deals";
+  id: unknown;
+  name: string | number;
+  archived: boolean;
+}) {
+  return (
+    <>
+      <Link to={`/${kind}/${String(id)}`}>{name}</Link>{" "}
+      {archived && <span className="badge">Archived</span>}
     </>
   );
 }
@@ -252,6 +279,277 @@ export function ArchiveButton({
     </>
   );
 }
+
+type RecordFieldProps = {
+  values: RecordDraft;
+  set: (key: string, value: string | number) => void;
+  fieldError: (field: string) => ReactNode;
+  error: ApiError | null;
+  formId: string;
+  record?: RecordData;
+  organizations: RecordData[];
+  organizationsError?: string;
+  people: RecordData[];
+  peopleError?: string;
+  setValues: React.Dispatch<React.SetStateAction<RecordDraft>>;
+};
+
+function OrganizationSelector(props: RecordFieldProps) {
+  const { values, error, formId, record, organizations, organizationsError } =
+    props;
+  return (
+    <label>
+      Organization
+      <select
+        aria-label="Organization"
+        aria-invalid={!!error?.fields?.organization_id}
+        aria-describedby={
+          error?.fields?.organization_id
+            ? `${formId}-organization_id-error`
+            : undefined
+        }
+        required
+        value={String(values.organization_id ?? "")}
+        disabled={!!record}
+        onChange={(event) =>
+          props.setValues((current) => ({
+            ...current,
+            organization_id: event.target.value,
+            main_contact_id: "",
+          }))
+        }
+      >
+        <option value="">Select organization</option>
+        {record?.organization &&
+          typeof record.organization === "object" &&
+          "archived_at" in record.organization &&
+          record.organization.archived_at && (
+            <option value={String(record.organization.id)}>
+              {String(record.organization.name)} (Archived)
+            </option>
+          )}
+        {organizations.map((organization) => (
+          <option key={String(organization.id)} value={String(organization.id)}>
+            {String(organization.name)}
+          </option>
+        ))}
+      </select>
+      {organizationsError && (
+        <span role="alert">
+          Could not load organizations: {organizationsError}
+        </span>
+      )}
+      {props.fieldError("organization_id")}
+    </label>
+  );
+}
+
+function OrganizationFields({ values, set, fieldError }: RecordFieldProps) {
+  return (
+    <>
+      {["website", "industry", "notes"].map((field) => (
+        <label key={field}>
+          {label(field)}
+          {field === "notes" ? (
+            <textarea
+              aria-label="Notes"
+              value={String(values.notes ?? "")}
+              onChange={(event) => set("notes", event.target.value)}
+            />
+          ) : (
+            <input
+              aria-label={label(field)}
+              value={String(values[field] ?? "")}
+              onChange={(event) => set(field, event.target.value)}
+            />
+          )}
+          {fieldError(field)}
+        </label>
+      ))}
+    </>
+  );
+}
+
+function ContactFields({ values, set, fieldError }: RecordFieldProps) {
+  return (
+    <>
+      <label>
+        Status
+        <select
+          aria-label="Status"
+          value={String(values.status)}
+          onChange={(event) => set("status", event.target.value)}
+        >
+          {["lead", "qualified", "customer"].map((status) => (
+            <option key={status} value={status}>
+              {label(status)}
+            </option>
+          ))}
+        </select>
+        {fieldError("status")}
+      </label>
+      {["email", "phone", "job_title"].map((field) => (
+        <label key={field}>
+          {label(field.replaceAll("_", " "))}
+          <input
+            aria-label={label(field.replaceAll("_", " "))}
+            type={field === "email" ? "email" : "text"}
+            value={String(values[field] ?? "")}
+            onChange={(event) => set(field, event.target.value)}
+          />
+          {fieldError(field)}
+        </label>
+      ))}
+    </>
+  );
+}
+
+function DealFields(props: RecordFieldProps) {
+  const { values, error, formId, record, people, peopleError, set, setValues } =
+    props;
+  return (
+    <>
+      <label>
+        Main contact
+        <select
+          aria-label="Main contact"
+          aria-invalid={!!error?.fields?.main_contact_id}
+          aria-describedby={
+            error?.fields?.main_contact_id
+              ? `${formId}-main_contact_id-error`
+              : undefined
+          }
+          required
+          value={String(values.main_contact_id ?? "")}
+          onChange={(event) => set("main_contact_id", event.target.value)}
+        >
+          <option value="">Select contact</option>
+          {record?.main_contact &&
+            typeof record.main_contact === "object" &&
+            "archived_at" in record.main_contact &&
+            record.main_contact.archived_at && (
+              <option value={String(record.main_contact.id)}>
+                {String(record.main_contact.name)} (Archived)
+              </option>
+            )}
+          {people.map((person) => (
+            <option key={String(person.id)} value={String(person.id)}>
+              {String(person.name)}
+            </option>
+          ))}
+        </select>
+        {peopleError && (
+          <span role="alert">Could not load contacts: {peopleError}</span>
+        )}
+        {props.fieldError("main_contact_id")}
+      </label>
+      <label>
+        Stage
+        <select
+          aria-label="Stage"
+          value={String(values.stage)}
+          onChange={(event) =>
+            setValues((current) => ({
+              ...current,
+              stage: event.target.value,
+              probability: probabilities[event.target.value],
+            }))
+          }
+        >
+          {stages.map((stage) => (
+            <option key={stage} value={stage}>
+              {label(stage)}
+            </option>
+          ))}
+        </select>
+        {props.fieldError("stage")}
+      </label>
+      <label>
+        Value (USD)
+        <input
+          aria-label="Value (USD)"
+          required
+          type="number"
+          min="0"
+          step="0.01"
+          value={Number(values.value_cents) / 100}
+          onChange={(event) =>
+            set("value_cents", Math.round(Number(event.target.value) * 100))
+          }
+        />
+        {props.fieldError("value_cents")}
+      </label>
+      <label>
+        Probability (%)
+        <input
+          aria-label="Probability (%)"
+          required
+          type="number"
+          min="0"
+          max="100"
+          step="1"
+          value={Number(values.probability)}
+          onChange={(event) => set("probability", Number(event.target.value))}
+        />
+        {props.fieldError("probability")}
+      </label>
+      <label>
+        Expected close date
+        <input
+          aria-label="Expected close date"
+          required
+          type="date"
+          value={String(values.expected_close_date ?? "")}
+          onChange={(event) => set("expected_close_date", event.target.value)}
+        />
+        {props.fieldError("expected_close_date")}
+      </label>
+    </>
+  );
+}
+
+function RecordFields({ kind, ...props }: RecordFieldProps & { kind: Kind }) {
+  if (kind === "organizations") return <OrganizationFields {...props} />;
+  return (
+    <>
+      <OrganizationSelector {...props} />
+      {kind === "contacts" ? (
+        <ContactFields {...props} />
+      ) : (
+        <DealFields {...props} />
+      )}
+    </>
+  );
+}
+
+function RecordNameField({
+  values,
+  error,
+  formId,
+  set,
+  fieldError,
+}: Pick<
+  RecordFieldProps,
+  "values" | "error" | "formId" | "set" | "fieldError"
+>) {
+  return (
+    <label>
+      Name{" "}
+      <input
+        aria-label="Name"
+        aria-invalid={!!error?.fields?.name}
+        aria-describedby={
+          error?.fields?.name ? `${formId}-name-error` : undefined
+        }
+        required
+        value={String(values.name ?? "")}
+        onChange={(event) => set("name", event.target.value)}
+      />
+      {fieldError("name")}
+    </label>
+  );
+}
+
 function RecordForm({
   kind,
   record,
@@ -281,7 +579,7 @@ function RecordForm({
     expected_close_date: "",
     ...record,
   };
-  const [values, setValues] = useState<RecordData>(initial);
+  const [values, setValues] = useState<RecordDraft>(initial);
   const [error, setError] = useState<ApiError | null>(null);
   const [saving, setSaving] = useState(false);
   const formId = useId();
@@ -294,7 +592,7 @@ function RecordForm({
     queryKey: ["choices", "contacts", values.organization_id],
     queryFn: () =>
       allChoices(
-        `/contacts?organization_id=${encodeURIComponent(values.organization_id)}`,
+        `/contacts?organization_id=${encodeURIComponent(String(values.organization_id ?? ""))}`,
       ),
     enabled: kind === "deals" && !!values.organization_id,
   });
@@ -367,214 +665,27 @@ function RecordForm({
         </button>
       </div>
       <form onSubmit={submit}>
-        <label>
-          Name{" "}
-          <input
-            aria-label="Name"
-            aria-invalid={!!error?.fields?.name}
-            aria-describedby={
-              error?.fields?.name ? `${formId}-name-error` : undefined
-            }
-            required
-            value={values.name}
-            onChange={(e) => set("name", e.target.value)}
-          />
-          {fieldError("name")}
-        </label>
-        {kind !== "organizations" && (
-          <label>
-            Organization{" "}
-            <select
-              aria-label="Organization"
-              aria-invalid={!!error?.fields?.organization_id}
-              aria-describedby={
-                error?.fields?.organization_id
-                  ? `${formId}-organization_id-error`
-                  : undefined
-              }
-              required
-              value={values.organization_id}
-              disabled={!!record}
-              onChange={(e) =>
-                setValues((v) => ({
-                  ...v,
-                  organization_id: e.target.value,
-                  main_contact_id: "",
-                }))
-              }
-            >
-              <option value="">Select organization</option>
-              {record?.organization && record.organization.archived_at && (
-                <option value={record.organization.id}>
-                  {record.organization.name} (Archived)
-                </option>
-              )}
-              {orgs.data?.map((o: RecordData) => (
-                <option key={o.id} value={o.id}>
-                  {o.name}
-                </option>
-              ))}
-            </select>
-            {orgs.error && (
-              <span role="alert">
-                Could not load organizations: {orgs.error.message}
-              </span>
-            )}
-            {fieldError("organization_id")}
-          </label>
-        )}
-        {kind === "organizations" && (
-          <>
-            {["website", "industry", "notes"].map((field) => (
-              <label key={field}>
-                {label(field)}
-                {field === "notes" ? (
-                  <textarea
-                    aria-label="Notes"
-                    value={values.notes || ""}
-                    onChange={(e) => set("notes", e.target.value)}
-                  />
-                ) : (
-                  <input
-                    aria-label={label(field)}
-                    value={values[field] || ""}
-                    onChange={(e) => set(field, e.target.value)}
-                  />
-                )}{" "}
-                {fieldError(field)}
-              </label>
-            ))}
-          </>
-        )}
-        {kind === "contacts" && (
-          <>
-            <label>
-              Status
-              <select
-                aria-label="Status"
-                value={values.status}
-                onChange={(e) => set("status", e.target.value)}
-              >
-                {["lead", "qualified", "customer"].map((x) => (
-                  <option key={x} value={x}>
-                    {label(x)}
-                  </option>
-                ))}
-              </select>
-              {fieldError("status")}
-            </label>
-            {["email", "phone", "job_title"].map((field) => (
-              <label key={field}>
-                {label(field.replace("_", " "))}
-                <input
-                  aria-label={label(field.replaceAll("_", " "))}
-                  type={field === "email" ? "email" : "text"}
-                  value={values[field] || ""}
-                  onChange={(e) => set(field, e.target.value)}
-                />
-                {fieldError(field)}
-              </label>
-            ))}
-          </>
-        )}
-        {kind === "deals" && (
-          <>
-            <label>
-              Main contact
-              <select
-                aria-label="Main contact"
-                aria-invalid={!!error?.fields?.main_contact_id}
-                aria-describedby={
-                  error?.fields?.main_contact_id
-                    ? `${formId}-main_contact_id-error`
-                    : undefined
-                }
-                required
-                value={values.main_contact_id}
-                onChange={(e) => set("main_contact_id", e.target.value)}
-              >
-                <option value="">Select contact</option>
-                {record?.main_contact?.archived_at && (
-                  <option value={record.main_contact.id}>
-                    {record.main_contact.name} (Archived)
-                  </option>
-                )}
-                {people.data?.map((p: RecordData) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-              {people.error && (
-                <span role="alert">
-                  Could not load contacts: {people.error.message}
-                </span>
-              )}
-              {fieldError("main_contact_id")}
-            </label>
-            <label>
-              Stage
-              <select
-                aria-label="Stage"
-                value={values.stage}
-                onChange={(e) =>
-                  setValues((v) => ({
-                    ...v,
-                    stage: e.target.value,
-                    probability: probabilities[e.target.value],
-                  }))
-                }
-              >
-                {stages.map((s) => (
-                  <option key={s} value={s}>
-                    {label(s)}
-                  </option>
-                ))}
-              </select>
-              {fieldError("stage")}
-            </label>
-            <label>
-              Value (USD)
-              <input
-                aria-label="Value (USD)"
-                required
-                type="number"
-                min="0"
-                step="0.01"
-                value={values.value_cents / 100}
-                onChange={(e) =>
-                  set("value_cents", Math.round(Number(e.target.value) * 100))
-                }
-              />
-              {fieldError("value_cents")}
-            </label>
-            <label>
-              Probability (%)
-              <input
-                aria-label="Probability (%)"
-                required
-                type="number"
-                min="0"
-                max="100"
-                step="1"
-                value={values.probability}
-                onChange={(e) => set("probability", Number(e.target.value))}
-              />
-              {fieldError("probability")}
-            </label>
-            <label>
-              Expected close date
-              <input
-                aria-label="Expected close date"
-                required
-                type="date"
-                value={values.expected_close_date || ""}
-                onChange={(e) => set("expected_close_date", e.target.value)}
-              />
-              {fieldError("expected_close_date")}
-            </label>
-          </>
-        )}
+        <RecordNameField
+          values={values}
+          error={error}
+          formId={formId}
+          set={set}
+          fieldError={fieldError}
+        />
+        <RecordFields
+          kind={kind}
+          values={values}
+          set={set}
+          setValues={setValues}
+          error={error}
+          formId={formId}
+          record={record}
+          fieldError={fieldError}
+          organizations={orgs.data ?? []}
+          organizationsError={orgs.error?.message}
+          people={people.data ?? []}
+          peopleError={people.error?.message}
+        />
         {error && <div role="alert">{error.message}</div>}
         <div className="actions">
           <button type="button" onClick={close}>
@@ -588,9 +699,187 @@ function RecordForm({
     </Modal>
   );
 }
+type RecordList = { items: RecordData[]; total: number; page_size: number };
+
+function RecordsToolbar({
+  kind,
+  query,
+  archived,
+  status,
+  setQuery,
+  setArchived,
+  setStatus,
+  setPage,
+}: {
+  kind: Kind;
+  query: string;
+  archived: boolean;
+  status: string;
+  setQuery: (value: string) => void;
+  setArchived: (value: boolean) => void;
+  setStatus: (value: string) => void;
+  setPage: (value: number) => void;
+}) {
+  return (
+    <div className="toolbar">
+      <input
+        aria-label={`Search ${kind}`}
+        placeholder={`Search ${kind}`}
+        value={query}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setPage(1);
+        }}
+      />
+      <button
+        onClick={() => {
+          setArchived(!archived);
+          setPage(1);
+        }}
+      >
+        {archived ? "Show active" : "Show archived"}
+      </button>
+      {kind === "contacts" && (
+        <select
+          aria-label="Status"
+          value={status}
+          onChange={(event) => {
+            setStatus(event.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">All statuses</option>
+          {["lead", "qualified", "customer"].map((item) => (
+            <option key={item} value={item}>
+              {label(item)}
+            </option>
+          ))}
+        </select>
+      )}
+    </div>
+  );
+}
+
+function RecordTableRow({
+  kind,
+  row,
+  archived,
+  edit,
+  refresh,
+}: {
+  kind: Kind;
+  row: RecordData;
+  archived: boolean;
+  edit: (id: string) => void;
+  refresh: () => void | Promise<unknown>;
+}) {
+  return (
+    <tr>
+      {columns[kind].map(([key]) => (
+        <td key={key} className={`field-${key}`}>
+          {key === "name" ? (
+            <Link to={`/${kind}/${row.id}`}>{row.name}</Link>
+          ) : (
+            <Display field={key} row={row} />
+          )}
+        </td>
+      ))}
+      <td className="row-actions">
+        {!archived && (
+          <button className="link-button" onClick={() => edit(row.id)}>
+            <ActionIcon kind="edit" />
+            Edit
+          </button>
+        )}
+        <ArchiveButton kind={kind} row={row} refresh={refresh} />
+      </td>
+    </tr>
+  );
+}
+
+function RecordsResults({
+  kind,
+  data,
+  rows,
+  archived,
+  sort,
+  direction,
+  page,
+  setPage,
+  changeSort,
+  edit,
+  refresh,
+}: {
+  kind: Kind;
+  data: RecordList;
+  rows: RecordData[];
+  archived: boolean;
+  sort: string;
+  direction: string;
+  page: number;
+  setPage: (value: number) => void;
+  changeSort: (field: string) => void;
+  edit: (id: string) => void;
+  refresh: () => void | Promise<unknown>;
+}) {
+  return (
+    <>
+      <div className="table-wrap">
+        <table className={`records-table records-${kind}`}>
+          <thead>
+            <tr>
+              {columns[kind].map(([key, title]) => (
+                <th key={key} className={`field-${key}`}>
+                  <button className="sort" onClick={() => changeSort(key)}>
+                    {title}
+                    {sort === key ? (direction === "asc" ? " ↑" : " ↓") : ""}
+                  </button>
+                </th>
+              ))}
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <RecordTableRow
+                key={row.id}
+                kind={kind}
+                row={row}
+                archived={archived}
+                edit={edit}
+                refresh={refresh}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {data.total === 0 && (
+        <p>
+          No {archived ? "archived " : ""}
+          {kind} found.
+        </p>
+      )}
+      <div className="pagination">
+        <span>
+          {data.total} results · Page {page}
+        </span>
+        <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
+          Previous
+        </button>
+        <button
+          disabled={page * data.page_size >= data.total}
+          onClick={() => setPage(page + 1)}
+        >
+          Next
+        </button>
+      </div>
+    </>
+  );
+}
+
 export function Records({ kind }: { kind: Kind }) {
   const [params] = useSearchParams();
-  const [editing, setEditing] = useState<RecordData | null>(
+  const [editing, setEditing] = useState<RecordData | RecordDraft | null>(
     params.get("new") ? {} : null,
   );
   const [editError, setEditError] = useState("");
@@ -610,7 +899,7 @@ export function Records({ kind }: { kind: Kind }) {
   });
   const list = useQuery({
     queryKey: [kind, search.toString()],
-    queryFn: () => api(`/${kind}?${search}`),
+    queryFn: () => api<RecordList>(`/${kind}?${search}`),
   });
   const refresh = useRefresh();
   const table = useReactTable<RecordData>({
@@ -625,7 +914,7 @@ export function Records({ kind }: { kind: Kind }) {
   });
   async function editRow(id: string) {
     try {
-      setEditing(await api(`/${kind}/${id}`));
+      setEditing(await api<RecordData>(`/${kind}/${id}`));
       setEditError("");
     } catch (e) {
       setEditError((e as Error).message);
@@ -661,128 +950,40 @@ export function Records({ kind }: { kind: Kind }) {
           <span className="badge">{list.data?.total ?? "…"} records</span>
         </div>
         {editError && <p role="alert">Could not open record: {editError}</p>}
-        <div className="toolbar">
-          <input
-            aria-label={`Search ${kind}`}
-            placeholder={`Search ${kind}`}
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-              setPage(1);
-            }}
-          />
-          <button
-            onClick={() => {
-              setArchived(!archived);
-              setPage(1);
-            }}
-          >
-            {archived ? "Show active" : "Show archived"}
-          </button>
-          {kind === "contacts" && (
-            <select
-              aria-label="Status"
-              value={status}
-              onChange={(e) => {
-                setStatus(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">All statuses</option>
-              {["lead", "qualified", "customer"].map((s) => (
-                <option key={s} value={s}>
-                  {label(s)}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
+        <RecordsToolbar
+          kind={kind}
+          query={q}
+          archived={archived}
+          status={status}
+          setQuery={setQ}
+          setArchived={setArchived}
+          setStatus={setStatus}
+          setPage={setPage}
+        />
         <State pending={list.isPending} error={list.error}>
           {list.data && (
-            <>
-              <div className="table-wrap">
-                <table className={`records-table records-${kind}`}>
-                  <thead>
-                    <tr>
-                      {columns[kind].map(([key, title]) => (
-                        <th key={key} className={`field-${key}`}>
-                          <button
-                            className="sort"
-                            onClick={() => changeSort(key)}
-                          >
-                            {title}
-                            {sort === key
-                              ? direction === "asc"
-                                ? " ↑"
-                                : " ↓"
-                              : ""}
-                          </button>
-                        </th>
-                      ))}
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {table.getRowModel().rows.map(({ original: row }) => (
-                      <tr key={row.id}>
-                        {columns[kind].map(([key]) => (
-                          <td key={key} className={`field-${key}`}>
-                            {key === "name" ? (
-                              <Link to={`/${kind}/${row.id}`}>{row.name}</Link>
-                            ) : (
-                              <Display field={key} row={row} />
-                            )}
-                          </td>
-                        ))}
-                        <td className="row-actions">
-                          {!archived && (
-                            <button
-                              className="link-button"
-                              onClick={() => editRow(row.id)}
-                            >
-                              <ActionIcon kind="edit" />
-                              Edit
-                            </button>
-                          )}
-                          <ArchiveButton
-                            kind={kind}
-                            row={row}
-                            refresh={refresh}
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {list.data.total === 0 && (
-                <p>
-                  No {archived ? "archived " : ""}
-                  {kind} found.
-                </p>
-              )}
-              <div className="pagination">
-                <span>
-                  {list.data.total} results · Page {page}
-                </span>
-                <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                  Previous
-                </button>
-                <button
-                  disabled={page * list.data.page_size >= list.data.total}
-                  onClick={() => setPage(page + 1)}
-                >
-                  Next
-                </button>
-              </div>
-            </>
+            <RecordsResults
+              kind={kind}
+              data={list.data}
+              rows={table.getRowModel().rows.map(({ original }) => original)}
+              archived={archived}
+              sort={sort}
+              direction={direction}
+              page={page}
+              setPage={setPage}
+              changeSort={changeSort}
+              edit={editRow}
+              refresh={refresh}
+            />
           )}
         </State>
       </section>
       {editing && (
         <RecordForm
           kind={kind}
-          record={editing.id ? editing : undefined}
+          record={
+            typeof editing.id === "string" ? (editing as RecordData) : undefined
+          }
           close={() => setEditing(null)}
         />
       )}
@@ -802,7 +1003,7 @@ function ActivityForm({
   close: () => void;
 }) {
   const refresh = useRefresh();
-  const [values, setValues] = useState<RecordData>({
+  const [values, setValues] = useState<RecordDraft>({
     type: "note",
     description: "",
     occurred_at: new Date()
@@ -814,7 +1015,7 @@ function ActivityForm({
     ...record,
     ...(record
       ? {
-          occurred_at: new Date(record.occurred_at)
+          occurred_at: new Date(record.occurred_at ?? "")
             .toLocaleString("sv-SE")
             .slice(0, 16)
             .replace(" ", "T"),
@@ -827,16 +1028,22 @@ function ActivityForm({
     event.preventDefault();
     if (saving) return;
     setSaving(true);
-    const body: RecordData = {
+    const body: RecordDraft = {
       type: values.type,
       description: values.description,
       follow_up_date: values.follow_up_date || null,
       done: values.done,
     };
-    const originalTime = record && new Date(record.occurred_at)
-      .toLocaleString("sv-SE").slice(0, 16).replace(" ", "T");
+    const originalTime =
+      record &&
+      new Date(record.occurred_at ?? "")
+        .toLocaleString("sv-SE")
+        .slice(0, 16)
+        .replace(" ", "T");
     if (!record || values.occurred_at !== originalTime)
-      body.occurred_at = new Date(values.occurred_at).toISOString();
+      body.occurred_at = new Date(
+        String(values.occurred_at ?? ""),
+      ).toISOString();
     if (!record)
       body[kind === "contacts" ? "contact_id" : "deal_id"] = subjectId;
     try {
@@ -860,7 +1067,7 @@ function ActivityForm({
         <label>
           Type
           <select
-            value={values.type}
+            value={String(values.type ?? "note")}
             onChange={(e) => setValues({ ...values, type: e.target.value })}
           >
             {["note", "call", "email"].map((x) => (
@@ -874,7 +1081,7 @@ function ActivityForm({
           Description
           <textarea
             required
-            value={values.description}
+            value={String(values.description ?? "")}
             onChange={(e) =>
               setValues({ ...values, description: e.target.value })
             }
@@ -885,7 +1092,7 @@ function ActivityForm({
           <input
             required
             type="datetime-local"
-            value={values.occurred_at}
+            value={String(values.occurred_at ?? "")}
             onChange={(e) =>
               setValues({ ...values, occurred_at: e.target.value })
             }
@@ -895,7 +1102,7 @@ function ActivityForm({
           Follow-up date
           <input
             type="date"
-            value={values.follow_up_date || ""}
+            value={String(values.follow_up_date ?? "")}
             onChange={(e) =>
               setValues({ ...values, follow_up_date: e.target.value })
             }
@@ -904,7 +1111,7 @@ function ActivityForm({
         <label className="checkbox">
           <input
             type="checkbox"
-            checked={values.done}
+            checked={Boolean(values.done)}
             onChange={(e) => setValues({ ...values, done: e.target.checked })}
           />{" "}
           Done
@@ -922,248 +1129,354 @@ function ActivityForm({
     </Modal>
   );
 }
+function DetailFields({ row }: { row: RecordData }) {
+  const fields = [
+    "website",
+    "industry",
+    "notes",
+    "email",
+    "phone",
+    "job_title",
+    "status",
+    "stage",
+    "value_cents",
+    "probability",
+    "expected_close_date",
+    "actual_close_date",
+  ];
+  return (
+    <dl>
+      {Object.entries(row)
+        .filter(([key]) => fields.includes(key))
+        .map(([key]) => (
+          <div key={key}>
+            <dt>
+              {key === "value_cents"
+                ? "Value (USD)"
+                : label(key.replaceAll("_", " "))}
+            </dt>
+            <dd>
+              <Display field={key} row={row} />
+            </dd>
+          </div>
+        ))}
+      {row.organization && (
+        <div>
+          <dt>Organization</dt>
+          <dd>
+            <LinkedRecord
+              kind="organizations"
+              id={row.organization.id}
+              name={row.organization.name ?? ""}
+              archived={!!row.organization.archived_at}
+            />
+          </dd>
+        </div>
+      )}
+      {row.main_contact && (
+        <div>
+          <dt>Main contact</dt>
+          <dd>
+            <LinkedRecord
+              kind="contacts"
+              id={row.main_contact.id}
+              name={row.main_contact.name ?? ""}
+              archived={!!row.main_contact.archived_at}
+            />
+          </dd>
+        </div>
+      )}
+    </dl>
+  );
+}
+
+function RelatedItems({
+  title,
+  kind,
+  items,
+}: {
+  title: string;
+  kind: "contacts" | "deals";
+  items: RecordData[];
+}) {
+  return (
+    <>
+      <h3>
+        {title} <span className="badge">{items.length}</span>
+      </h3>
+      {items.length ? (
+        items.map((item) => (
+          <p key={item.id}>
+            <LinkedRecord
+              kind={kind}
+              id={item.id}
+              name={item.name ?? ""}
+              archived={!!item.archived_at}
+            />
+          </p>
+        ))
+      ) : (
+        <p>No {title.toLowerCase()}.</p>
+      )}
+    </>
+  );
+}
+
+function RecordDetailsPanel({ kind, row }: { kind: Kind; row: RecordData }) {
+  return (
+    <section className="panel">
+      <h2>Details</h2>
+      <DetailFields row={row} />
+      {kind === "contacts" && (
+        <RelatedItems title="Deals" kind="deals" items={row.deals ?? []} />
+      )}
+    </section>
+  );
+}
+
+function OrganizationRelationships({ row }: { row: RecordData }) {
+  return (
+    <section className="panel related-panel">
+      <h2>Relationships</h2>
+      <RelatedItems
+        title="Contacts"
+        kind="contacts"
+        items={row.contacts ?? []}
+      />
+      <RelatedItems title="Deals" kind="deals" items={row.deals ?? []} />
+    </section>
+  );
+}
+
+function TimelineEvent({
+  event,
+  edit,
+  done,
+  refresh,
+}: {
+  event: RecordData;
+  edit: (event: RecordData) => void;
+  done: (id: string) => void;
+  refresh: () => void | Promise<unknown>;
+}) {
+  return (
+    <div className="event" key={event.id}>
+      <strong>
+        {event.entry_type === "stage_event"
+          ? `Moved from ${label(event.previous_stage ?? "")} to ${label(event.new_stage ?? "")}`
+          : `${label(event.type ?? "")}: ${event.description ?? ""}`}
+      </strong>
+      {event.deal_name && <p>{event.deal_name}</p>}
+      <p>{new Date(event.occurred_at ?? "").toLocaleString()}</p>
+      {event.follow_up_date && (
+        <p>
+          Follow-up: {event.follow_up_date} {event.done ? "· Done" : ""}
+        </p>
+      )}
+      {event.entry_type === "activity" && (
+        <div className="actions">
+          {!event.archived_at && (
+            <>
+              <button onClick={() => edit(event)}>
+                <ActionIcon kind="edit" /> Edit
+              </button>
+              {!event.done && (
+                <button onClick={() => done(event.id)}>Done</button>
+              )}
+            </>
+          )}
+          <ArchiveButton kind="activities" row={event} refresh={refresh} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TimelinePanel({
+  row,
+  timeline,
+  pending,
+  error,
+  actionError,
+  archived,
+  setArchived,
+  edit,
+  log,
+  done,
+  refresh,
+}: {
+  row: RecordData;
+  timeline: RecordData[];
+  pending: boolean;
+  error: Error | null;
+  actionError: string;
+  archived: boolean;
+  setArchived: (archived: boolean) => void;
+  edit: (event: RecordData) => void;
+  log: () => void;
+  done: (id: string) => void;
+  refresh: () => void | Promise<unknown>;
+}) {
+  return (
+    <section className="panel">
+      <div className="panel-heading">
+        <h2>Timeline</h2>
+        <div className="actions">
+          <button onClick={() => setArchived(!archived)}>
+            {archived ? "Active activity" : "Archived activity"}
+          </button>
+          {!row.archived_at && (
+            <button className="button" onClick={log}>
+              + Log activity
+            </button>
+          )}
+        </div>
+      </div>
+      <State pending={pending} error={error}>
+        {actionError && <p role="alert">{actionError}</p>}
+        {timeline.length === 0 && <p>No activity yet.</p>}
+        {timeline.map((event) => (
+          <TimelineEvent
+            key={event.id}
+            event={event}
+            edit={edit}
+            done={done}
+            refresh={refresh}
+          />
+        ))}
+      </State>
+    </section>
+  );
+}
+
+function RecordDetailView({
+  kind,
+  id,
+  row,
+  timeline,
+  timelinePending,
+  timelineError,
+  actionError,
+  archivedActivities,
+  setArchivedActivities,
+  refresh,
+  done,
+}: {
+  kind: Kind;
+  id: string;
+  row: RecordData;
+  timeline: RecordData[];
+  timelinePending: boolean;
+  timelineError: Error | null;
+  actionError: string;
+  archivedActivities: boolean;
+  setArchivedActivities: (archived: boolean) => void;
+  refresh: () => void | Promise<unknown>;
+  done: (id: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [activity, setActivity] = useState<RecordData | RecordDraft | null>(
+    null,
+  );
+  return (
+    <div className="record-detail">
+      <div className="page-title">
+        <div>
+          <Link to={`/${kind}`}>← {label(kind)}</Link>
+          <h1>
+            {row.name}{" "}
+            {row.archived_at && <span className="badge">Archived</span>}
+          </h1>
+        </div>
+        <div className="actions">
+          {!row.archived_at && (
+            <button onClick={() => setEditing(true)}>
+              <ActionIcon kind="edit" /> Edit
+            </button>
+          )}
+          <ArchiveButton kind={kind} row={row} refresh={refresh} />
+        </div>
+      </div>
+      <div className="detail-grid">
+        <RecordDetailsPanel kind={kind} row={row} />
+        {kind === "organizations" ? (
+          <OrganizationRelationships row={row} />
+        ) : (
+          <TimelinePanel
+            row={row}
+            timeline={timeline}
+            pending={timelinePending}
+            error={timelineError}
+            actionError={actionError}
+            archived={archivedActivities}
+            setArchived={setArchivedActivities}
+            edit={setActivity}
+            log={() => setActivity({})}
+            done={done}
+            refresh={refresh}
+          />
+        )}
+      </div>
+      {editing && (
+        <RecordForm kind={kind} record={row} close={() => setEditing(false)} />
+      )}
+      {activity && kind !== "organizations" && (
+        <ActivityForm
+          kind={kind}
+          subjectId={id}
+          record={
+            typeof activity.id === "string"
+              ? (activity as RecordData)
+              : undefined
+          }
+          close={() => setActivity(null)}
+        />
+      )}
+    </div>
+  );
+}
+
 export function Detail({ kind }: { kind: Kind }) {
   const { id = "" } = useParams();
   const refresh = useRefresh();
-  const [editing, setEditing] = useState(false);
-  const [activity, setActivity] = useState<RecordData | null>(null);
   const [archivedActivities, setArchivedActivities] = useState(false);
   const [actionError, setActionError] = useState("");
   const item = useQuery({
     queryKey: [kind, id],
-    queryFn: () => api(`/${kind}/${id}`),
+    queryFn: () => api<RecordData>(`/${kind}/${id}`),
   });
   const timeline = useQuery({
     queryKey: [kind, id, "timeline", archivedActivities],
     queryFn: () =>
-      api(
+      api<{ items: RecordData[] }>(
         `/${kind}/${id}/timeline?archive=${archivedActivities ? "archived" : "active"}`,
       ),
     enabled: kind !== "organizations",
   });
-  const row = item.data;
   async function done(activityId: string) {
     try {
       await write(`/activities/${activityId}`, "PATCH", { done: true });
-      refresh();
-    } catch (e) {
-      setActionError((e as Error).message);
+      await refresh();
+    } catch (reason) {
+      setActionError((reason as Error).message);
     }
   }
   return (
     <State pending={item.isPending} error={item.error}>
-      {row && (
-        <div className="record-detail">
-          <div className="page-title">
-            <div>
-              <Link to={`/${kind}`}>← {label(kind)}</Link>
-              <h1>
-                {row.name}{" "}
-                {row.archived_at && <span className="badge">Archived</span>}
-              </h1>
-            </div>
-            <div className="actions">
-              {!row.archived_at && (
-                <button onClick={() => setEditing(true)}>
-                  <ActionIcon kind="edit" /> Edit
-                </button>
-              )}
-              <ArchiveButton kind={kind} row={row} refresh={refresh} />
-            </div>
-          </div>
-          <div className="detail-grid">
-            <section className="panel">
-              <h2>Details</h2>
-              <dl>
-                {Object.entries(row)
-                  .filter(([key]) =>
-                    [
-                      "website",
-                      "industry",
-                      "notes",
-                      "email",
-                      "phone",
-                      "job_title",
-                      "status",
-                      "stage",
-                      "value_cents",
-                      "probability",
-                      "expected_close_date",
-                      "actual_close_date",
-                    ].includes(key),
-                  )
-                  .map(([key]) => (
-                    <div key={key}>
-                      <dt>
-                        {key === "value_cents"
-                          ? "Value (USD)"
-                          : label(key.replaceAll("_", " "))}
-                      </dt>
-                      <dd>
-                        <Display field={key} row={row} />
-                      </dd>
-                    </div>
-                  ))}
-                {row.organization && (
-                  <div>
-                    <dt>Organization</dt>
-                    <dd>
-                      <Link to={`/organizations/${row.organization.id}`}>
-                        {row.organization.name}
-                      </Link>{" "}
-                      {row.organization.archived_at && (
-                        <span className="badge">Archived</span>
-                      )}
-                    </dd>
-                  </div>
-                )}
-                {row.main_contact && (
-                  <div>
-                    <dt>Main contact</dt>
-                    <dd>
-                      <Link to={`/contacts/${row.main_contact.id}`}>
-                        {row.main_contact.name}
-                      </Link>{" "}
-                      {row.main_contact.archived_at && (
-                        <span className="badge">Archived</span>
-                      )}
-                    </dd>
-                  </div>
-                )}
-              </dl>
-              {kind === "contacts" && (
-                <>
-                  <h3>Deals</h3>
-                  {row.deals.length ? (
-                    row.deals.map((d: RecordData) => (
-                      <p key={d.id}>
-                        <Link to={`/deals/${d.id}`}>{d.name}</Link>{" "}
-                        {d.archived_at && (
-                          <span className="badge">Archived</span>
-                        )}
-                      </p>
-                    ))
-                  ) : (
-                    <p>No deals.</p>
-                  )}
-                </>
-              )}
-            </section>
-            {kind === "organizations" && (
-              <section className="panel related-panel">
-                <h2>Relationships</h2>
-                <h3>
-                  Contacts <span className="badge">{row.contacts.length}</span>
-                </h3>
-                {row.contacts.length ? (
-                  row.contacts.map((c: RecordData) => (
-                    <p key={c.id}>
-                      <Link to={`/contacts/${c.id}`}>{c.name}</Link>{" "}
-                      {c.archived_at && <span className="badge">Archived</span>}
-                    </p>
-                  ))
-                ) : (
-                  <p>No contacts.</p>
-                )}
-                <h3>
-                  Deals <span className="badge">{row.deals.length}</span>
-                </h3>
-                {row.deals.length ? (
-                  row.deals.map((d: RecordData) => (
-                    <p key={d.id}>
-                      <Link to={`/deals/${d.id}`}>{d.name}</Link>{" "}
-                      {d.archived_at && <span className="badge">Archived</span>}
-                    </p>
-                  ))
-                ) : (
-                  <p>No deals.</p>
-                )}
-              </section>
-            )}
-            {kind !== "organizations" && (
-              <section className="panel">
-                <div className="panel-heading">
-                  <h2>Timeline</h2>
-                  <div className="actions">
-                    <button
-                      onClick={() => setArchivedActivities(!archivedActivities)}
-                    >
-                      {archivedActivities
-                        ? "Active activity"
-                        : "Archived activity"}
-                    </button>
-                    {!row.archived_at && (
-                      <button
-                        className="button"
-                        onClick={() => setActivity({})}
-                      >
-                        + Log activity
-                      </button>
-                    )}
-                  </div>
-                </div>
-                <State pending={timeline.isPending} error={timeline.error}>
-                  {timeline.data?.items.length === 0 && <p>No activity yet.</p>}
-                  {timeline.data?.items.map((event: RecordData) => (
-                    <div className="event" key={event.id}>
-                      <strong>
-                        {event.entry_type === "stage_event"
-                          ? `Moved from ${label(event.previous_stage)} to ${label(event.new_stage)}`
-                          : `${label(event.type)}: ${event.description}`}
-                      </strong>
-                      {event.deal_name && <p>{event.deal_name}</p>}
-                      <p>{new Date(event.occurred_at).toLocaleString()}</p>
-                      {event.follow_up_date && (
-                        <p>
-                          Follow-up: {event.follow_up_date}{" "}
-                          {event.done ? "· Done" : ""}
-                        </p>
-                      )}
-                      {event.entry_type === "activity" && (
-                        <div className="actions">
-                          {!event.archived_at && (
-                            <>
-                              <button onClick={() => setActivity(event)}>
-                                <ActionIcon kind="edit" />
-                                Edit
-                              </button>
-                              {!event.done && (
-                                <button onClick={() => done(event.id)}>
-                                  Done
-                                </button>
-                              )}
-                            </>
-                          )}
-                          <ArchiveButton
-                            kind="activities"
-                            row={event}
-                            refresh={refresh}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </State>
-                {actionError && <p role="alert">{actionError}</p>}
-              </section>
-            )}
-          </div>
-          {editing && (
-            <RecordForm
-              kind={kind}
-              record={row}
-              close={() => setEditing(false)}
-            />
-          )}
-          {activity && kind !== "organizations" && (
-            <ActivityForm
-              kind={kind}
-              subjectId={id}
-              record={activity.id ? activity : undefined}
-              close={() => setActivity(null)}
-            />
-          )}
-        </div>
+      {item.data && (
+        <RecordDetailView
+          kind={kind}
+          id={id}
+          row={item.data}
+          timeline={timeline.data?.items ?? []}
+          timelinePending={timeline.isPending}
+          timelineError={timeline.error}
+          actionError={actionError}
+          archivedActivities={archivedActivities}
+          setArchivedActivities={setArchivedActivities}
+          refresh={refresh}
+          done={done}
+        />
       )}
     </State>
   );

@@ -21,7 +21,16 @@ import { CSS } from "@dnd-kit/utilities";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { State } from "../App";
-import { api, label, money, RecordData, write } from "../api";
+import {
+  api,
+  DashboardData,
+  DealCard,
+  label,
+  money,
+  PipelineColumn,
+  PipelineData,
+  write,
+} from "../api";
 import { RecordForm } from "./Records";
 import { Funnel } from "./Funnel";
 
@@ -31,8 +40,8 @@ function Card({
   move,
   pending,
 }: {
-  deal: RecordData;
-  columns: RecordData[];
+  deal: DealCard;
+  columns: PipelineColumn[];
   move: (id: string, stage: string, position: number) => void;
   pending: boolean;
 }) {
@@ -68,7 +77,12 @@ function Card({
           ⠿
         </button>
       </div>
-      <p>{deal.organization_name} {deal.organization_archived_at && <span className="badge">Archived</span>}</p>
+      <p>
+        {deal.organization_name}{" "}
+        {deal.organization_archived_at && (
+          <span className="badge">Archived</span>
+        )}
+      </p>
       <strong>{money(deal.value_cents)}</strong>
       <p>
         Close {deal.expected_close_date}{" "}
@@ -111,14 +125,19 @@ function Card({
     </article>
   );
 }
-function DragPreview({ deal }: { deal: RecordData }) {
+function DragPreview({ deal }: { deal: DealCard }) {
   return (
     <article className="deal-card drag-preview" aria-hidden="true">
       <div className="card-heading">
         <b>{deal.name}</b>
         <span>⠿</span>
       </div>
-      <p>{deal.organization_name} {deal.organization_archived_at && <span className="badge">Archived</span>}</p>
+      <p>
+        {deal.organization_name}{" "}
+        {deal.organization_archived_at && (
+          <span className="badge">Archived</span>
+        )}
+      </p>
       <strong>{money(deal.value_cents)}</strong>
       <p>
         Close {deal.expected_close_date}{" "}
@@ -142,7 +161,7 @@ function DropPlaceholder({ stage, height }: { stage: string; height: number }) {
     />
   );
 }
-function Column({
+export function Column({
   column,
   columns,
   move,
@@ -151,8 +170,8 @@ function Column({
   previewPosition,
   previewHeight,
 }: {
-  column: RecordData;
-  columns: RecordData[];
+  column: PipelineColumn;
+  columns: PipelineColumn[];
   move: (id: string, stage: string, position: number) => void;
   add: (stage: string) => void;
   pending: boolean;
@@ -177,10 +196,10 @@ function Column({
         </p>
       </div>
       <SortableContext
-        items={column.deals.map((d: RecordData) => d.id)}
+        items={column.deals.map((d) => d.id)}
         strategy={verticalListSortingStrategy}
       >
-        {column.deals.map((d: RecordData, index: number) => (
+        {column.deals.map((d, index) => (
           <div key={d.id}>
             {previewPosition === index && (
               <DropPlaceholder stage={column.stage} height={previewHeight} />
@@ -207,16 +226,16 @@ function Column({
     </section>
   );
 }
-function optimistic(
-  data: RecordData,
+export function optimistic(
+  data: PipelineData,
   id: string,
   stage: string,
   position: number,
 ) {
   const copy = structuredClone(data);
-  let deal: RecordData | undefined;
+  let deal: DealCard | undefined;
   for (const col of copy.columns) {
-    const index = col.deals.findIndex((d: RecordData) => d.id === id);
+    const index = col.deals.findIndex((d) => d.id === id);
     if (index >= 0) deal = col.deals.splice(index, 1)[0];
   }
   if (!deal) return data;
@@ -232,38 +251,65 @@ function optimistic(
     deal.stage = stage;
     deal.probability = defaults[stage];
   }
-  const dest = copy.columns.find((c: RecordData) => c.stage === stage);
+  const dest = copy.columns.find((c) => c.stage === stage);
+  if (!dest) return data;
   dest.deals.splice(Math.min(position, dest.deals.length), 0, deal);
   for (const col of copy.columns) {
     col.count = col.deals.length;
-    col.value_cents = col.deals.reduce(
-      (n: number, d: RecordData) => n + d.value_cents,
-      0,
-    );
+    col.value_cents = col.deals.reduce((n, d) => n + d.value_cents, 0);
     col.expected_cents = ["won", "lost"].includes(col.stage)
       ? null
       : col.deals.reduce(
-          (n: number, d: RecordData) =>
-            n + Math.floor((d.value_cents * d.probability + 50) / 100),
+          (n, d) => n + Math.floor((d.value_cents * d.probability + 50) / 100),
           0,
         );
   }
-  copy.open_count = copy.columns
-    .slice(0, 4)
-    .reduce((n: number, c: RecordData) => n + c.count, 0);
+  copy.open_count = copy.columns.slice(0, 4).reduce((n, c) => n + c.count, 0);
   copy.open_value_cents = copy.columns
     .slice(0, 4)
-    .reduce((n: number, c: RecordData) => n + c.value_cents, 0);
+    .reduce((n, c) => n + c.value_cents, 0);
   copy.open_expected_cents = copy.columns
     .slice(0, 4)
-    .reduce((n: number, c: RecordData) => n + c.expected_cents, 0);
+    .reduce((n, c) => n + (c.expected_cents ?? 0), 0);
   return copy;
 }
+
+export function findDeal(columns: PipelineColumn[], id: string) {
+  return columns
+    .flatMap((column) => column.deals)
+    .find((deal) => deal.id === id);
+}
+
+export function findDropColumn(columns: PipelineColumn[], target: string) {
+  return columns.find(
+    (column) =>
+      `column-${column.stage}` === target ||
+      column.deals.some((deal) => deal.id === target),
+  );
+}
+
+export function insertionPosition(column: PipelineColumn, target: string) {
+  const index = column.deals.findIndex((deal) => deal.id === target);
+  return index < 0 ? column.deals.length : index;
+}
+
+export function reorderPosition(
+  column: PipelineColumn,
+  draggedId: string,
+  target: string,
+) {
+  const ids = column.deals
+    .filter((deal) => deal.id !== draggedId)
+    .map((deal) => deal.id);
+  const index = ids.indexOf(target);
+  return index < 0 ? ids.length : index;
+}
+
 export function Pipeline() {
   const qc = useQueryClient();
   const [newStage, setNewStage] = useState("");
   const [error, setError] = useState("");
-  const [draggedDeal, setDraggedDeal] = useState<RecordData | null>(null);
+  const [draggedDeal, setDraggedDeal] = useState<DealCard | null>(null);
   const [dragWidth, setDragWidth] = useState<number | undefined>();
   const [dragHeight, setDragHeight] = useState(180);
   const [previewPosition, setPreviewPosition] = useState<{
@@ -272,11 +318,11 @@ export function Pipeline() {
   } | null>(null);
   const query = useQuery({
     queryKey: ["pipeline"],
-    queryFn: () => api("/pipeline"),
+    queryFn: () => api<PipelineData>("/pipeline"),
   });
   const dashboard = useQuery({
     queryKey: ["dashboard"],
-    queryFn: () => api<RecordData>("/dashboard"),
+    queryFn: () => api<DashboardData>("/dashboard"),
   });
   const move = useMutation({
     mutationFn: ({
@@ -291,7 +337,7 @@ export function Pipeline() {
     onMutate: async (vars) => {
       setError("");
       await qc.cancelQueries({ queryKey: ["pipeline"] });
-      const previous = qc.getQueryData<RecordData>(["pipeline"]);
+      const previous = qc.getQueryData<PipelineData>(["pipeline"]);
       if (previous)
         qc.setQueryData(
           ["pipeline"],
@@ -320,9 +366,7 @@ export function Pipeline() {
     return cards.length ? cards : hits;
   };
   function dragStart(event: DragStartEvent) {
-    const deal = query.data?.columns
-      .flatMap((column: RecordData) => column.deals)
-      .find((item: RecordData) => item.id === String(event.active.id));
+    const deal = findDeal(query.data?.columns ?? [], String(event.active.id));
     setDraggedDeal(deal ?? null);
     setDragWidth(event.active.rect.current.initial?.width);
     setDragHeight(event.active.rect.current.initial?.height ?? 180);
@@ -332,21 +376,14 @@ export function Pipeline() {
     if (!event.over || !query.data || !draggedDeal) return;
     const over = String(event.over.id);
     if (over.startsWith("preview-")) return;
-    const column = query.data.columns.find(
-      (item: RecordData) =>
-        `column-${item.stage}` === over ||
-        item.deals.some((deal: RecordData) => deal.id === over),
-    );
+    const column = findDropColumn(query.data.columns, over);
     if (!column || column.stage === draggedDeal.stage) {
       setPreviewPosition(null);
       return;
     }
-    const position = column.deals.findIndex(
-      (deal: RecordData) => deal.id === over,
-    );
     const next = {
       stage: column.stage,
-      position: position < 0 ? column.deals.length : position,
+      position: insertionPosition(column, over),
     };
     setPreviewPosition((current) =>
       current?.stage === next.stage && current?.position === next.position
@@ -366,20 +403,12 @@ export function Pipeline() {
     }
     const over = String(event.over.id);
     if (over === id) return;
-    const col = query.data.columns.find(
-      (c: RecordData) =>
-        `column-${c.stage}` === over ||
-        c.deals.some((d: RecordData) => d.id === over),
-    );
+    const col = findDropColumn(query.data.columns, over);
     if (!col) return;
-    const ids = col.deals
-      .filter((d: RecordData) => d.id !== id)
-      .map((d: RecordData) => d.id);
-    const index = ids.indexOf(over);
     move.mutate({
       id,
       stage: col.stage,
-      position: index < 0 ? ids.length : index,
+      position: reorderPosition(col, id, over),
     });
   }
   return (
@@ -435,7 +464,7 @@ export function Pipeline() {
               onDragEnd={dragEnd}
             >
               <div className="pipeline-board">
-                {query.data.columns.map((column: RecordData) => (
+                {query.data.columns.map((column) => (
                   <Column
                     key={column.stage}
                     column={column}
@@ -443,7 +472,7 @@ export function Pipeline() {
                     pending={move.isPending}
                     previewPosition={
                       previewPosition?.stage === column.stage
-                        ? previewPosition?.position ?? null
+                        ? (previewPosition?.position ?? null)
                         : null
                     }
                     previewHeight={dragHeight}

@@ -6,19 +6,28 @@ target_metadata = metadata
 
 
 def run_migrations_offline():
-    context.configure(url=config.get_main_option('sqlalchemy.url'), target_metadata=target_metadata, literal_binds=True, render_as_batch=True)
+    context.configure(
+        url=config.get_main_option("sqlalchemy.url"),
+        target_metadata=target_metadata,
+        literal_binds=True,
+        render_as_batch=True,
+    )
     with context.begin_transaction():
         context.run_migrations()
 
 
 def run_migrations_online():
-    connection = config.attributes.get('connection')
+    connection = config.attributes.get("connection")
     if connection is not None:
-        context.configure(connection=connection, target_metadata=target_metadata, render_as_batch=True)
+        context.configure(
+            connection=connection, target_metadata=target_metadata, render_as_batch=True
+        )
         with context.begin_transaction():
             context.run_migrations()
         return
-    raise RuntimeError('Migrations require a managed connection; use the application migration runner')
+    raise RuntimeError(
+        "Migrations require a managed connection; use the application migration runner"
+    )
 
 
 if context.is_offline_mode():

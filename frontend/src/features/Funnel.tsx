@@ -1,6 +1,6 @@
-import { label, money, RecordData } from "../api";
+import { FunnelStage, label, money } from "../api";
 
-export function Funnel({ stages }: { stages: RecordData[] }) {
+export function Funnel({ stages }: { stages: FunnelStage[] }) {
   const maximum = Math.max(1, ...stages.map((stage) => stage.value_cents));
   const heights = stages.map(
     (stage) => 28 + (stage.value_cents / maximum) * 68,

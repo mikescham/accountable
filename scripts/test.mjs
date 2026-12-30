@@ -29,6 +29,7 @@ export async function runSuites(suites, execute) {
 }
 
 async function main() {
+  const quick = process.argv.includes("--quick");
   const directory = await mkdtemp(join(tmpdir(), "accountable-test-"));
   const env = {
     ...process.env,
@@ -45,9 +46,22 @@ async function main() {
     process.exitCode = await runSuites(
       [
         [process.execPath, ["--test", "scripts/test-runner.test.mjs"]],
-        [npm, ["run", "test", "--workspace", "frontend"]],
-        [uv, ["run", "--no-sync", "pytest"]],
-        [npm, ["exec", "playwright", "test"]],
+        [
+          npm,
+          ["run", "test", "--workspace", "frontend", "--", "--coverage"],
+        ],
+        [
+          uv,
+          [
+            "run",
+            "--no-sync",
+            "pytest",
+            "--cov=backend",
+            "--cov-report=term-missing",
+            "--cov-fail-under=80",
+          ],
+        ],
+        ...(!quick ? [[npm, ["exec", "playwright", "test"]]] : []),
       ],
       (command, args) => run(command, args, env),
     );

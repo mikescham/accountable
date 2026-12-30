@@ -18,7 +18,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { api, label, money, RecordData, write } from "./api";
+import { api, DashboardData, label, money, write } from "./api";
 import { Records, Detail } from "./features/Records";
 import { Pipeline } from "./features/Pipeline";
 import { Funnel } from "./features/Funnel";
@@ -54,10 +54,17 @@ export function State({
     );
   return <>{children}</>;
 }
+export const formatMonth = (value: string) =>
+  new Date(`${value}-01T12:00:00`).toLocaleDateString("en-US", {
+    month: "short",
+  });
+export const formatRevenue = (value: unknown) =>
+  `$${Math.round(Number(value) / 100000)}k`;
+export const formatMoney = (value: unknown) => money(Number(value));
 function Dashboard() {
   const query = useQuery({
     queryKey: ["dashboard"],
-    queryFn: () => api<RecordData>("/dashboard"),
+    queryFn: () => api<DashboardData>("/dashboard"),
   });
   const qc = useQueryClient();
   const done = useMutation({
@@ -66,13 +73,14 @@ function Dashboard() {
     onSuccess: () => qc.invalidateQueries(),
   });
   const d = query.data;
-  const monthLabel = (value: string) =>
-    new Date(`${value}-01T12:00:00`).toLocaleDateString("en-US", {
-      month: "short",
-    });
-  const monthRange = d?.won_months?.length
-    ? `${monthLabel(d.won_months[0].month)} – ${monthLabel(d.won_months.at(-1).month)} ${d.won_months.at(-1).month.slice(0, 4)}`
-    : "";
+  const monthLabel = formatMonth;
+  const wonMonths = d?.won_months ?? [];
+  const firstWonMonth = wonMonths[0];
+  const lastWonMonth = wonMonths.at(-1);
+  const monthRange =
+    firstWonMonth && lastWonMonth
+      ? `${monthLabel(firstWonMonth.month)} – ${monthLabel(lastWonMonth.month)} ${lastWonMonth.month.slice(0, 4)}`
+      : "";
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "long",
     year: "numeric",
@@ -123,17 +131,9 @@ function Dashboard() {
                       margin={{ top: 20, right: 5, left: 5, bottom: 0 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis
-                        dataKey="month"
-                        tickFormatter={(v: string) =>
-                          new Date(`${v}-01T12:00:00`).toLocaleDateString(
-                            "en-US",
-                            { month: "short" },
-                          )
-                        }
-                      />
+                      <XAxis dataKey="month" tickFormatter={formatMonth} />
                       <YAxis hide />
-                      <Tooltip formatter={(v) => money(Number(v))} />
+                      <Tooltip formatter={formatMoney} />
                       <Bar
                         isAnimationActive={false}
                         dataKey="value_cents"
@@ -144,16 +144,14 @@ function Dashboard() {
                         <LabelList
                           dataKey="value_cents"
                           position="top"
-                          formatter={(v) =>
-                            `$${Math.round(Number(v) / 100000)}k`
-                          }
+                          formatter={formatRevenue}
                         />
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
                 <div className="chart-values sr-only">
-                  {d.won_months.map((m: RecordData) => (
+                  {d.won_months.map((m) => (
                     <span key={m.month}>
                       {m.month}: {money(m.value_cents)}
                     </span>
@@ -171,15 +169,7 @@ function Dashboard() {
                       margin={{ top: 20, right: 8, left: 8, bottom: 0 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis
-                        dataKey="month"
-                        tickFormatter={(v: string) =>
-                          new Date(`${v}-01T12:00:00`).toLocaleDateString(
-                            "en-US",
-                            { month: "short" },
-                          )
-                        }
-                      />
+                      <XAxis dataKey="month" tickFormatter={formatMonth} />
                       <YAxis
                         hide
                         allowDecimals={false}
@@ -199,7 +189,7 @@ function Dashboard() {
                   </ResponsiveContainer>
                 </div>
                 <div className="chart-values sr-only">
-                  {d.won_months.map((m: RecordData) => (
+                  {d.won_months.map((m) => (
                     <span key={m.month}>
                       {m.month}: {m.count} won
                     </span>
@@ -218,7 +208,7 @@ function Dashboard() {
                     <span className="badge">{d[group].length}</span>
                   </h3>
                   {d[group].length === 0 && <p>Nothing {group}.</p>}
-                  {d[group].map((item: RecordData) => (
+                  {d[group].map((item) => (
                     <div className="task" key={item.id}>
                       <button
                         aria-label={`Mark ${item.description} done`}
@@ -238,12 +228,12 @@ function Dashboard() {
                           <span className="badge">Archived</span>
                         )}
                       </div>
-                      <time dateTime={item.follow_up_date}>
+                      <time dateTime={item.follow_up_date ?? undefined}>
                         {item.follow_up_date ===
                         new Date().toLocaleDateString("en-CA")
                           ? "Today"
                           : new Date(
-                              `${item.follow_up_date}T12:00:00`,
+                              `${item.follow_up_date ?? ""}T12:00:00`,
                             ).toLocaleDateString("en-US", {
                               month: "short",
                               day: "2-digit",
@@ -262,20 +252,24 @@ function Dashboard() {
             <section className="panel">
               <h2>Recent activity</h2>
               {d.recent_activity.length === 0 && <p>No recent activity.</p>}
-              {d.recent_activity.slice(0, 4).map((item: RecordData) => (
+              {d.recent_activity.slice(0, 4).map((item) => (
                 <div className="event" key={`${item.entry_type}-${item.id}`}>
                   <Link
                     to={`/${item.subject_type === "deal" ? "deals" : "contacts"}/${item.subject_id}`}
                   >
                     {item.subject_name}
                   </Link>
-                  {item.subject_archived && <span className="badge">Archived</span>}
+                  {item.subject_archived && (
+                    <span className="badge">Archived</span>
+                  )}
                   <p>
                     {item.entry_type === "stage_event"
-                      ? `Moved from ${label(item.previous_stage)} to ${label(item.new_stage)}`
+                      ? `Moved from ${label(item.previous_stage ?? "")} to ${label(item.new_stage ?? "")}`
                       : item.description}
                   </p>
-                  <small>{new Date(item.occurred_at).toLocaleString()}</small>
+                  <small>
+                    {new Date(item.occurred_at ?? "").toLocaleString()}
+                  </small>
                 </div>
               ))}
             </section>
