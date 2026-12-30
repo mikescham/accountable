@@ -1,20 +1,12 @@
-# Accountable MVP specification
+# Accountable product specification
 
-## Concerns and decisions to validate
+## Problem and product
 
-1. **Archived parents can still have active children.** Archiving an organization, contact, or deal preserves all links without cascading. Active records may therefore show an archived organization, main contact, or activity subject. The UI must label that state clearly, and forms must prevent *new* links to archived records. Existing activities remain independently manageable, and their unfinished follow-ups remain eligible for the dashboard. Confirmation dialogs must explain these effects.
-2. **People can move between organizations.** A contact and a deal keep the organization chosen at creation. If a person moves, create a new contact at the new organization, even if it represents the same person. The old contact, deals, and activity history stay linked to the original organization. A deal's main contact may change to another contact at that same organization.
-3. **“Funnel” can mean historical conversion or current pipeline.** This MVP will show the current value in each open stage, labeled as such. It will not imply that the chart measures how many deals ever passed through a stage.
-4. **Google Fonts conflict with offline use if loaded from Google's servers.** The three brand font families must be bundled with the app so the UI works and looks right without a connection.
-5. **Dates depend on the computer's local time zone.** “Today,” overdue follow-ups, and stage-change close dates use the local calendar date of the computer running Accountable. Persist event timestamps in UTC and render them in local time.
-6. **There is no sign-in in the MVP.** The local backend must listen on the computer's loopback interface by default, so other devices on the network cannot reach the CRM accidentally.
-7. **Archiving tidies operational views without erasing won sales.** Archived deals leave the active pipeline, including the Won column, but deals whose stage remains Won still contribute to historical monthly won counts and revenue. Restoring a deal preserves its stage, probability, close dates, and links, creates no stage event, and appends its card to that stage.
+Small businesses often track customers and sales across spreadsheets, inboxes, and people's heads. This makes it hard to see which companies they work with, who their contacts are, what's in the sales pipeline, what happened most recently with a customer, and what needs doing next.
 
-## Goal and scope
+Accountable is a local business management system, currently a single-user sales CRM for one salesperson on a team. It brings follow-ups, contacts and interactions, pipeline, and revenue forecasting into one place. The product has five sections: Dashboard, Organizations, Contacts, Deals, and Pipeline. It supports hundreds of records and works offline after installation.
 
-Build a local, single-user sales CRM for one salesperson on a team, with hundreds of records. Reviewing follow-ups, managing contacts and interactions, and tracking the pipeline and forecast have equal priority. The MVP has five sections: Dashboard, Organizations, Contacts, Deals, and Pipeline.
-
-The app must work without internet access after installation. There is no sign-in, multi-user sharing, mobile layout, dark mode, integration, import/export, custom stages or fields, AI, or non-USD currency in this version.
+The current product has no sign-in or multi-user sharing, phone layout, dark mode, external integrations, import/export, custom pipeline stages or fields, AI features, or non-USD currency. This document describes the product as it stands today.
 
 ## Navigation and page behavior
 
@@ -177,9 +169,9 @@ The mockups define the visual layout. The page behavior, accessibility and data 
 | Browser end-to-end tests | Start with sample data, visit all five sections, create/edit/archive/restore each record kind, log and complete a follow-up, change and reorder a deal, confirm dashboard changes, then refresh and restart to verify persistence. Include a rejected mismatched contact and a rejected attempt to change a fixed organization. Start against a supported older schema and verify migration preserves user changes; failed migration prevents API readiness and reports recovery information. |
 | Manual browser review | At desktop sizes, inspect each screen and primary action as a salesperson would, including empty and error states, keyboard navigation, chart readability, and the browser console. Run with external network access disabled to verify local fonts and offline use. |
 
-## MVP quality gates
+## Product quality gates
 
-- **Functional:** All `npm test` suites pass. Each success criterion in `docs/intent.md` is demonstrated in the real-browser walkthrough. No uncaught exception, unexpected failed local API call, or browser-console error remains in the walkthrough.
+- **Functional:** All `npm test` suites pass. Every user-facing behavior in this specification is demonstrated in the real-browser walkthrough. No uncaught exception, unexpected failed local API call, or browser-console error remains in the walkthrough.
 - **Data integrity:** No successful API operation leaves a deal with a mismatched main contact, changes a contact's or deal's organization, loses a linked record during archive/restore, or creates duplicate stage events for one change. Dashboard and board sums match API values to the cent. Changes survive refresh, app restart, and supported schema upgrades; only the explicit seed command resets the working data. Migration failure recovery is demonstrated with a validated backup and matching application revision on disposable data.
 - **Usability:** At 1280×800 and 1440×900 desktop viewports, all primary actions remain reachable; wide tables may scroll horizontally. Every action has a visible result or error. Search, sort, filters, archive, restore, follow-up completion, and stage moves work with a keyboard. Do not rely on color alone for state. Normal text has at least 4.5:1 contrast, and large text and control boundaries at least 3:1.
 - **Scale:** With a disposable dataset of at least 500 organizations, 500 contacts, 500 deals, and 2,000 activities, active tables, pipeline, and dashboard become usable within two seconds of navigation on a typical development laptop once the server is running. Record the machine and observed timings when checking this gate; investigate any route that misses it.

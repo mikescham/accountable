@@ -1,10 +1,10 @@
 # MVP requirement register
 
-This register connects the [intent](intent.md), [specification](spec.md), and [stack](TECH_STACK.md) to the [implementation plan](plan.md). The source baseline is Git revision `743b7ffc67443c340e541945e6d6f3a67b0ef00b`. Update the baseline and record affected IDs whenever the source requirements change.
+This register connects the [MVP change intent](intent.md), current [product specification](../../spec.md), and [stack](../../TECH_STACK.md) to the [MVP implementation plan](plan.md). The intent and plan are historical change records; `docs/spec.md` describes current product behavior. The source baseline is Git revision `743b7ffc67443c340e541945e6d6f3a67b0ef00b`. Update the baseline and record affected IDs whenever the source requirements change.
 
-Source amendment after that baseline: the user's migration clarification is now recorded in the uncommitted **Schema migrations and data upgrades** section of `spec.md` and the Alembic addition to `TECH_STACK.md`. New IDs `MIG-01` through `MIG-05` trace this clarification; related existing IDs are `ENV-04`, `DATA-06`, `SEED-01`, `QA-02`, and `QA-06`. These changes clarify how existing data survives schema evolution, without changing CRM features. Record their committed source revision once available.
+Source amendment after that baseline: the user's migration clarification is now recorded in the uncommitted **Schema migrations and data upgrades** section of `docs/spec.md` and the Alembic addition to `TECH_STACK.md`. New IDs `MIG-01` through `MIG-05` trace this clarification; related existing IDs are `ENV-04`, `DATA-06`, `SEED-01`, `QA-02`, and `QA-06`. These changes clarify how existing data survives schema evolution, without changing CRM features. Record their committed source revision once available.
 
-Approved archive amendment after that baseline: the user accepted keeping archived Won deals in historical monthly counts/revenue, independently managing existing activities under archived subjects, and preserving business state/links when restoring records, with restored deals appended to their original stage and no stage event. The earlier rule excluding archived wins from historical metrics is superseded. `intent.md` and `spec.md` now reflect this decision. Keep existing IDs stable: affected groups include `NAV-04`, `NAV-05`, `ACT-02`, `ACT-03`, `DATA-02`, `DATA-04`, `PIPE-02`, `MET-03`, `MET-06`, and `DASH-03`; all remain planned and need the updated acceptance cases below. Record the committed source revision when available.
+Approved archive amendment after that baseline: the user accepted keeping archived Won deals in historical monthly counts/revenue, independently managing existing activities under archived subjects, and preserving business state/links when restoring records, with restored deals appended to their original stage and no stage event. The earlier rule excluding archived wins from historical metrics is superseded. The MVP change intent and current spec reflect this decision. Keep existing IDs stable: affected groups include `NAV-04`, `NAV-05`, `ACT-02`, `ACT-03`, `DATA-02`, `DATA-04`, `PIPE-02`, `MET-03`, `MET-06`, and `DASH-03`; all remain planned and need the updated acceptance cases below. Record the committed source revision when available.
 
 Browser amendment: the user authorized installed Chromium as an alternative to Google Chrome for Playwright. The plan, specification and stack now reflect this decision. `QA-01` retains its ID and remains planned; no browser verification has run.
 
@@ -21,7 +21,7 @@ For each row as work begins, add a delivery entry below the tables with these fi
 | Requirement and state | ID; `planned`, `in progress`, `implemented`, `verified`, or `blocked`. Rows without a delivery entry remain planned. |
 | Implementation | Actual file paths and relevant symbols/routes/components; proposed paths alone do not count as delivered code. |
 | Acceptance cases | Exact test file and test name or parameterized case IDs; manual checklist IDs for visual/operational requirements. Include every clause in the row. |
-| Evidence | Relative link to a retained record under `docs/evidence/`, code revision/checkpoint and dirty-tree state, command/result, environment, and date. Manual evidence includes observed results and reviewer. |
+| Evidence | Relative link to a retained record under `../../evidence/`, code revision/checkpoint and dirty-tree state, command/result, environment, and date. Manual evidence includes observed results and reviewer. |
 | Remaining work | Failing/skipped/stale cases, blockers, decisions, and the next action. |
 
 Tests should include the requirement ID in their name or metadata. A shared test may cover several IDs only when its assertions prove each one. Update the register with code and tests in the same increment. Reopen affected verification when requirements or implementation change. Keep superseded decisions visible; do not silently drop requirements.
@@ -30,7 +30,7 @@ Proof shorthand below refers to the detailed test lists in the plan: **B** = bac
 
 ## Runtime, scope, and persistence
 
-Sources: [Goal and scope](spec.md#goal-and-scope), [Data and API design](spec.md#data-and-api-design), [intent constraints](intent.md#constraints), and [technology stack](TECH_STACK.md).
+Sources: [Problem and product](../../spec.md#problem-and-product), [Data and API design](../../spec.md#data-and-api-design), [intent constraints](intent.md#constraints), and [technology stack](../../TECH_STACK.md).
 
 | ID | Acceptance checks | Phases | Planned proof |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ Sources: [Goal and scope](spec.md#goal-and-scope), [Data and API design](spec.md
 
 ## Schema migrations and upgrade recovery
 
-Sources: [Schema migrations and data upgrades](spec.md#schema-migrations-and-data-upgrades), [technology stack](TECH_STACK.md), and the intent's [persistence constraint](intent.md#constraints). These requirements were added following the user's migration clarification; none has been implemented.
+Sources: [Schema migrations and data upgrades](../../spec.md#schema-migrations-and-data-upgrades), [technology stack](../../TECH_STACK.md), and the intent's [persistence constraint](intent.md#constraints). These requirements were added following the user's migration clarification; none has been implemented.
 
 | ID | Acceptance checks | Phases | Planned proof |
 | --- | --- | --- | --- |
@@ -54,7 +54,7 @@ Sources: [Schema migrations and data upgrades](spec.md#schema-migrations-and-dat
 
 ## Shared navigation and record behavior
 
-Source: [Navigation and page behavior](spec.md#navigation-and-page-behavior).
+Source: [Navigation and page behavior](../../spec.md#navigation-and-page-behavior).
 
 | ID | Acceptance checks | Phases | Planned proof |
 | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ Source: [Navigation and page behavior](spec.md#navigation-and-page-behavior).
 
 ## Organizations, contacts, deals, and activities
 
-Sources: [Organizations](spec.md#organizations), [Contacts](spec.md#contacts), [Deals](spec.md#deals), and [Records and rules](spec.md#records-and-rules).
+Sources: [Organizations](../../spec.md#organizations), [Contacts](../../spec.md#contacts), [Deals](../../spec.md#deals), and [Records and rules](../../spec.md#records-and-rules).
 
 | ID | Acceptance checks | Phases | Planned proof |
 | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ Sources: [Organizations](spec.md#organizations), [Contacts](spec.md#contacts), [
 
 ## Data invariants and stage transitions
 
-Sources: [Records and rules](spec.md#records-and-rules), [Stage and close-date rules](spec.md#stage-and-close-date-rules), and [Data and API design](spec.md#data-and-api-design).
+Sources: [Records and rules](../../spec.md#records-and-rules), [Stage and close-date rules](../../spec.md#stage-and-close-date-rules), and [Data and API design](../../spec.md#data-and-api-design).
 
 | ID | Acceptance checks | Phases | Planned proof |
 | --- | --- | --- | --- |
@@ -102,7 +102,7 @@ Sources: [Records and rules](spec.md#records-and-rules), [Stage and close-date r
 
 ## Pipeline
 
-Sources: [Pipeline](spec.md#pipeline), [Data and API design](spec.md#data-and-api-design), and [Navigation and page behavior](spec.md#navigation-and-page-behavior).
+Sources: [Pipeline](../../spec.md#pipeline), [Data and API design](../../spec.md#data-and-api-design), and [Navigation and page behavior](../../spec.md#navigation-and-page-behavior).
 
 | ID | Acceptance checks | Phases | Planned proof |
 | --- | --- | --- | --- |
@@ -114,7 +114,7 @@ Sources: [Pipeline](spec.md#pipeline), [Data and API design](spec.md#data-and-ap
 
 ## Metrics and dashboard
 
-Sources: [Metric definitions](spec.md#metric-definitions) and [Dashboard](spec.md#dashboard).
+Sources: [Metric definitions](../../spec.md#metric-definitions) and [Dashboard](../../spec.md#dashboard).
 
 | ID | Acceptance checks | Phases | Planned proof |
 | --- | --- | --- | --- |
@@ -130,7 +130,7 @@ Sources: [Metric definitions](spec.md#metric-definitions) and [Dashboard](spec.m
 
 ## HTTP API
 
-Source: [HTTP API contract](spec.md#http-api-contract). Enumerate every method/path and each query parameter in parameterized cases; endpoint-group coverage alone is insufficient.
+Source: [HTTP API contract](../../spec.md#http-api-contract). Enumerate every method/path and each query parameter in parameterized cases; endpoint-group coverage alone is insufficient.
 
 | ID | Acceptance checks | Phases | Planned proof |
 | --- | --- | --- | --- |
@@ -144,7 +144,7 @@ Source: [HTTP API contract](spec.md#http-api-contract). Enumerate every method/p
 
 ## Visual design and sample data
 
-Sources: [Visual design and accessibility](spec.md#visual-design-and-accessibility) and [Sample data](spec.md#sample-data).
+Sources: [Visual design and accessibility](../../spec.md#visual-design-and-accessibility) and [Sample data](../../spec.md#sample-data).
 
 | ID | Acceptance checks | Phases | Planned proof |
 | --- | --- | --- | --- |
@@ -157,7 +157,7 @@ Sources: [Visual design and accessibility](spec.md#visual-design-and-accessibili
 
 ## Testing and quality gates
 
-Sources: [Testing strategy](spec.md#testing-strategy), [MVP quality gates](spec.md#mvp-quality-gates), and [intent success criteria](intent.md#success-criteria).
+Sources: [Testing strategy](../../spec.md#testing-strategy), [Product quality gates](../../spec.md#product-quality-gates), and [intent success criteria](intent.md#success-criteria).
 
 | ID | Acceptance checks | Phases | Planned proof |
 | --- | --- | --- | --- |
@@ -216,25 +216,25 @@ These cases are planned, not passing tests. Requirements extending beyond Phase 
 
 ### Phase 1 delivery in progress
 
-`ENV-01`–`ENV-04`, `QA-01`, `QA-02`: in progress. Implementation: root `package.json`, `pyproject.toml`, `scripts/dev.mjs`, `scripts/test.mjs`, `backend/app.py`, `backend/config.py`, `frontend/vite.config.ts` and `playwright.config.ts`. Partial cases: `frontend/src/App.test.tsx` (`ENV-01 renders the application shell`), `backend/tests/test_smoke.py::test_env_01_api_returns_json`, `backend/tests/test_config.py` and `e2e/smoke.spec.ts` (`QA-01 starts the shell and proxies the local API`). [Evidence](evidence/2026-12-28-runtime-smoke.md) records commands, environment, dirty source and limitations. Remaining cases include real persistence isolation, controlled clock, suite failure propagation, full process lifecycle and platform checks. None of these grouped requirements is verified.
+`ENV-01`–`ENV-04`, `QA-01`, `QA-02`: in progress. Implementation: root `package.json`, `pyproject.toml`, `scripts/dev.mjs`, `scripts/test.mjs`, `backend/app.py`, `backend/config.py`, `frontend/vite.config.ts` and `playwright.config.ts`. Partial cases: `frontend/src/App.test.tsx` (`ENV-01 renders the application shell`), `backend/tests/test_smoke.py::test_env_01_api_returns_json`, `backend/tests/test_config.py` and `e2e/smoke.spec.ts` (`QA-01 starts the shell and proxies the local API`). [Evidence](../../evidence/2026-12-28-runtime-smoke.md) records commands, environment, dirty source and limitations. Remaining cases include real persistence isolation, controlled clock, suite failure propagation, full process lifecycle and platform checks. None of these grouped requirements is verified.
 
-Additional Phase 1 cases: `scripts/test-runner.test.mjs` checks simulated failure propagation for each suite; `backend/tests/test_clock.py` checks a fixed clock and rejects it outside test mode. See [schema evidence](evidence/2026-12-28-initial-schema.md). Broader timezone, actual subprocess failure and isolation checks remain open.
+Additional Phase 1 cases: `scripts/test-runner.test.mjs` checks simulated failure propagation for each suite; `backend/tests/test_clock.py` checks a fixed clock and rejects it outside test mode. See [schema evidence](../../evidence/2026-12-28-initial-schema.md). Broader timezone, actual subprocess failure and isolation checks remain open.
 
 ### Phase 2 initial schema in progress
 
-`MIG-01`, `DATA-01`, `DATA-06`: in progress. Case inventory: `MIG-01.a` empty-to-head migration; `.b` metadata comparison; `.c` named checks and indexes; `.d` single head; `.e` populated historical upgrade with test-only successor until a real successor exists; `.f` reviewed append-only migration and SQLite batch/backfill handling. `DATA-01.a` four record IDs/timestamps/archive fields; `.b` event IDs/timestamp and immutable service/API; `DATA-06.a` enforced foreign keys including matching contact/organization; `.b` value, stage, date, subject and probability checks; `.c` indexes; `.d` failed service mutations roll back. Only the initial schema and some constraint cases have been exercised. Implementation: `backend/schema.py`, `backend/db.py`, `backend/migrations/env.py`, `backend/migrations/versions/71e8e32999d3_initial_schema.py`. Cases: `backend/tests/test_migrations.py::test_mig_01_schema_matches_metadata_and_has_indexes`, `backend/tests/test_migrations.py::test_data_06_constraints_and_relationships`. [Evidence](evidence/2026-12-28-initial-schema.md) lists partial results and limitations. Migration lifecycle, historical upgrade and service behavior remain open.
+`MIG-01`, `DATA-01`, `DATA-06`: in progress. Case inventory: `MIG-01.a` empty-to-head migration; `.b` metadata comparison; `.c` named checks and indexes; `.d` single head; `.e` populated historical upgrade with test-only successor until a real successor exists; `.f` reviewed append-only migration and SQLite batch/backfill handling. `DATA-01.a` four record IDs/timestamps/archive fields; `.b` event IDs/timestamp and immutable service/API; `DATA-06.a` enforced foreign keys including matching contact/organization; `.b` value, stage, date, subject and probability checks; `.c` indexes; `.d` failed service mutations roll back. Only the initial schema and some constraint cases have been exercised. Implementation: `backend/schema.py`, `backend/db.py`, `backend/migrations/env.py`, `backend/migrations/versions/71e8e32999d3_initial_schema.py`. Cases: `backend/tests/test_migrations.py::test_mig_01_schema_matches_metadata_and_has_indexes`, `backend/tests/test_migrations.py::test_data_06_constraints_and_relationships`. [Evidence](../../evidence/2026-12-28-initial-schema.md) lists partial results and limitations. Migration lifecycle, historical upgrade and service behavior remain open.
 
-`MIG-04`: in progress. Cases: `.a` competing process excludes migration; `.b` validated snapshot includes WAL; `.c` manifest records source, target, code and location; `.d` backup failure blocks upgrade; `.e` failed or interrupted migration leaves durable failure and backup artifacts; `.f` startup refuses uncertain state without blind retries. `backend/backup.py` provides the snapshot/manifest component; `backend/tests/test_backup.py` covers a WAL snapshot and preservation of existing artifacts. The helper does not acquire maintenance access or establish safe upgrade sequencing. See [evidence](evidence/2026-12-28-initial-schema.md); all other cases remain open.
+`MIG-04`: in progress. Cases: `.a` competing process excludes migration; `.b` validated snapshot includes WAL; `.c` manifest records source, target, code and location; `.d` backup failure blocks upgrade; `.e` failed or interrupted migration leaves durable failure and backup artifacts; `.f` startup refuses uncertain state without blind retries. `backend/backup.py` provides the snapshot/manifest component; `backend/tests/test_backup.py` covers a WAL snapshot and preservation of existing artifacts. The helper does not acquire maintenance access or establish safe upgrade sequencing. See [evidence](../../evidence/2026-12-28-initial-schema.md); all other cases remain open.
 
 ### API, service and interface increments
 
-`MIG-02`–`MIG-04`, `SEED-01`, `DATA-02`–`DATA-05`, `DATA-07`, `STAGE-01`–`STAGE-03`, `PIPE-02`, `MET-01`–`MET-03`, `MET-06`, `ACT-02`–`ACT-03`, `API-01`–`API-07`: in progress. Implementation includes `backend/migrate.py`, `backend/seed.py`, `backend/services/records.py`, `backend/schemas.py`, `backend/routes/records.py`, and `backend/routes/insights.py`. Exact partial checks include `backend/tests/test_migration_runner.py`, `test_seed.py`, `test_transitions.py`, `test_archive.py`, `test_ordering.py`, `test_dates.py`, `test_validation.py`, `test_api_contract.py`, `test_lists.py`, `test_timelines.py` and `test_pipeline_dashboard.py`; individual test names carry requirement IDs. The `test_api_02_every_collection_and_detail_route_has_saved_json` and `test_api_05_collection_rejects_invalid_query_for_every_resource` cases now cover all four resource kinds and invalid query parameters. Evidence and remaining limits are recorded in [workflow evidence](evidence/2026-12-28-workflow-increment.md) and [current acceptance evidence](evidence/2026-12-29-acceptance.md). The required full field, archive, recovery and manual browser matrices are not yet complete.
+`MIG-02`–`MIG-04`, `SEED-01`, `DATA-02`–`DATA-05`, `DATA-07`, `STAGE-01`–`STAGE-03`, `PIPE-02`, `MET-01`–`MET-03`, `MET-06`, `ACT-02`–`ACT-03`, `API-01`–`API-07`: in progress. Implementation includes `backend/migrate.py`, `backend/seed.py`, `backend/services/records.py`, `backend/schemas.py`, `backend/routes/records.py`, and `backend/routes/insights.py`. Exact partial checks include `backend/tests/test_migration_runner.py`, `test_seed.py`, `test_transitions.py`, `test_archive.py`, `test_ordering.py`, `test_dates.py`, `test_validation.py`, `test_api_contract.py`, `test_lists.py`, `test_timelines.py` and `test_pipeline_dashboard.py`; individual test names carry requirement IDs. The `test_api_02_every_collection_and_detail_route_has_saved_json` and `test_api_05_collection_rejects_invalid_query_for_every_resource` cases now cover all four resource kinds and invalid query parameters. Evidence and remaining limits are recorded in [workflow evidence](../../evidence/2026-12-28-workflow-increment.md) and [current acceptance evidence](../../evidence/2026-12-29-acceptance.md). The required full field, archive, recovery and manual browser matrices are not yet complete.
 
 `API-05` also has `backend/tests/test_lists.py::test_api_05_default_and_max_page_sizes_count_before_pagination` for the 25/100/101-record boundary; it passed in the focused lists suite and is included in the current full run.
 
-`NAV-01`–`NAV-06`, `ORG-01`–`ORG-02`, `CON-01`–`CON-03`, `DEAL-01`–`DEAL-03`, `ACT-01`–`ACT-03`, `PIPE-01`–`PIPE-05`, `DASH-01`–`DASH-03`, `VIS-01`–`VIS-05`: in progress. Implementation includes `frontend/src/App.tsx`, `frontend/src/features/Records.tsx`, `frontend/src/features/Pipeline.tsx`, `frontend/src/styles.css` and locally bundled fonts. Partial automated cases are in `frontend/src/App.test.tsx`, `frontend/src/features/Records.test.tsx`, `frontend/src/features/Pipeline.test.tsx` and `e2e/smoke.spec.ts`. [Workflow evidence](evidence/2026-12-28-workflow-increment.md) includes limited visual checks and a scale probe. The full component/browser matrices, accessibility/contrast review and end-to-end salesperson walkthrough remain open.
+`NAV-01`–`NAV-06`, `ORG-01`–`ORG-02`, `CON-01`–`CON-03`, `DEAL-01`–`DEAL-03`, `ACT-01`–`ACT-03`, `PIPE-01`–`PIPE-05`, `DASH-01`–`DASH-03`, `VIS-01`–`VIS-05`: in progress. Implementation includes `frontend/src/App.tsx`, `frontend/src/features/Records.tsx`, `frontend/src/features/Pipeline.tsx`, `frontend/src/styles.css` and locally bundled fonts. Partial automated cases are in `frontend/src/App.test.tsx`, `frontend/src/features/Records.test.tsx`, `frontend/src/features/Pipeline.test.tsx` and `e2e/smoke.spec.ts`. [Workflow evidence](../../evidence/2026-12-28-workflow-increment.md) includes limited visual checks and a scale probe. The full component/browser matrices, accessibility/contrast review and end-to-end salesperson walkthrough remain open.
 
-The expanded `e2e/smoke.spec.ts` `DASH-01 dashboard and board agree after won and archive changes` case checks every displayed monthly chart value and stage funnel amount, plus Won archive/restore and transition to Lost in both dashboard and board. It passed at 1280×800 in `npm test` and in a focused 1440×900 run; see [current acceptance evidence](evidence/2026-12-29-acceptance.md). This adds a concrete case without verifying the broader grouped rows.
+The expanded `e2e/smoke.spec.ts` `DASH-01 dashboard and board agree after won and archive changes` case checks every displayed monthly chart value and stage funnel amount, plus Won archive/restore and transition to Lost in both dashboard and board. It passed at 1280×800 in `npm test` and in a focused 1440×900 run; see [current acceptance evidence](../../evidence/2026-12-29-acceptance.md). This adds a concrete case without verifying the broader grouped rows.
 
 Unlisted groups remain planned; verified requirements: **0**. No phase has passed its implementation exit gate. Before marking any entry verified, attach all implementation and evidence fields defined above. Report state counts and uncovered acceptance cases in `STATUS.md` at each phase exit.
 

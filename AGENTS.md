@@ -4,7 +4,9 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/intent.md`: what we're building
+- `docs/spec.md`: the first document to read; it describes the product as it stands today
+- `docs/changes/<branch name>/intent.md` and `plan.md`: intent and plan for a change
+- Read only the folder for the current change under `docs/changes/`; don't read other change folders
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
 

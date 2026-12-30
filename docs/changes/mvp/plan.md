@@ -1,6 +1,6 @@
 # Files that change
 
-This is the implementation plan for the MVP in [docs/intent.md](intent.md) and [docs/spec.md](spec.md), using [docs/TECH_STACK.md](TECH_STACK.md). Implementation is in progress; see [docs/STATUS.md](STATUS.md) and [docs/traceability.md](traceability.md) for actual coverage and remaining work. Paths below describe intended responsibilities.
+This is the implementation plan for the MVP in [MVP intent](intent.md) and [current product spec](../../spec.md), using [docs/TECH_STACK.md](../../TECH_STACK.md). Implementation is in progress; see [docs/STATUS.md](../../STATUS.md) and [docs/changes/mvp/traceability.md](traceability.md) for actual coverage and remaining work. Paths below describe intended responsibilities.
 
 | Files | Planned responsibility |
 | --- | --- |
@@ -21,7 +21,7 @@ This is the implementation plan for the MVP in [docs/intent.md](intent.md) and [
 | `backend/tests/`, `frontend/src/**/*.test.ts`, `frontend/src/**/*.test.tsx`, `frontend/src/test/` | Backend unit/API tests and frontend Vitest component tests with isolated fixtures and mocked APIs. |
 | `playwright.config.ts`, `e2e/`, `e2e/fixtures/` | Chromium or Google Chrome browser tests, controlled time, disposable databases, app lifecycle, and persistence verification. |
 | `docs/STATUS.md` | Completed milestones, installation prerequisites, working run/reset/test commands, validation results, and remaining limitations. |
-| `docs/traceability.md` | Stable requirement IDs, specification sources, phase ownership, planned checks, implementation links, and verification state. Created during planning; maintained with every implementation increment. |
+| `docs/changes/mvp/traceability.md` | Stable requirement IDs, specification sources, phase ownership, planned checks, implementation links, and verification state. Created during planning; maintained with every implementation increment. |
 | `docs/evidence/` | During implementation, retain dated verification records tied to a code revision, exact test cases/results, and manual review artifacts. Include environment and reproduction details; exclude working CRM data and secrets. |
 
 Keep `README.md` unchanged because it belongs to the course. Use the Flow dashboard and pipeline mockups in `docs/mockups/` as visual references. Implementation should read the repository brand skill before creating the UI. Do not add features outside the specified local, single-user, light-desktop MVP.
@@ -30,7 +30,7 @@ Keep `README.md` unchanged because it belongs to the course. Use the Flow dashbo
 
 ## Traceability before implementation
 
-Use [docs/traceability.md](traceability.md) as the requirement register. Before starting Phase 1, review the intent, specification, and stack section by section against it. Every normative bullet, table cell, endpoint, and quality gate must have an ID or an explicit mapping to an existing ID. Each requirement must name its delivery phase and planned verification. The register groups related checks for readability; enumerate their individual cases before implementation and require every case to pass before verifying the group.
+Use [docs/changes/mvp/traceability.md](traceability.md) as the requirement register. Before starting Phase 1, review the intent, specification, and stack section by section against it. Every normative bullet, table cell, endpoint, and quality gate must have an ID or an explicit mapping to an existing ID. Each requirement must name its delivery phase and planned verification. The register groups related checks for readability; enumerate their individual cases before implementation and require every case to pass before verifying the group.
 
 Work in small increments within the phases below. Select requirement IDs, record the intended result and next action in `docs/STATUS.md`, implement their behavior and tests, run the relevant checks, and then update implementation links and evidence. Tests and manual check records carry the same IDs. Follow the states `planned → in progress → implemented → verified`; use `blocked` with a reason when work cannot proceed. An implementation without passing, current evidence remains `implemented`.
 
@@ -58,7 +58,7 @@ Exit evidence: backend unit/integration tests prove invariants, rollback, date a
 
 ### Migration lifecycle
 
-The [schema migration requirements](spec.md#schema-migrations-and-data-upgrades) support the intent's promise that changes survive future app starts. They are now explicit requirements, separate from sample data.
+The [schema migration requirements](../../spec.md#schema-migrations-and-data-upgrades) support the intent's promise that changes survive future app starts. They are now explicit requirements, separate from sample data.
 
 | Database state | Required startup behavior |
 | --- | --- |
@@ -146,11 +146,11 @@ The recovery objective is that another developer can determine what is complete,
 
 # Proof
 
-The following tests define the required proof; some cases have been implemented and run, while others remain open as recorded in [docs/STATUS.md](STATUS.md) and [docs/traceability.md](traceability.md). `npm test` runs frontend Vitest, backend pytest, and Playwright Test using installed Chromium or Google Chrome. Backend/API and browser tests use dedicated disposable SQLite files; frontend unit tests mock the API. Use controlled dates and a fixed local time zone, with explicit boundary-time-zone cases. No test may read or reset the user's working database.
+The following tests define the required proof; some cases have been implemented and run, while others remain open as recorded in [docs/STATUS.md](../../STATUS.md) and [docs/changes/mvp/traceability.md](traceability.md). `npm test` runs frontend Vitest, backend pytest, and Playwright Test using installed Chromium or Google Chrome. Backend/API and browser tests use dedicated disposable SQLite files; frontend unit tests mock the API. Use controlled dates and a fixed local time zone, with explicit boundary-time-zone cases. No test may read or reset the user's working database.
 
 ## Requirement coverage and completion gate
 
-- [docs/traceability.md](traceability.md) maps source requirements to phases and planned checks now. During implementation, add exact code paths and test names or manual check IDs; a test-directory link alone is insufficient evidence.
+- [docs/changes/mvp/traceability.md](traceability.md) maps source requirements to phases and planned checks now. During implementation, add exact code paths and test names or manual check IDs; a test-directory link alone is insufficient evidence.
 - Store verification records under `docs/evidence/` with requirement IDs, code revision (or checkpoint ID plus an exact dirty-tree description), date, commands, exit codes, relevant test results, environment/time-zone/fixture details, and artifact links. For manual checks, record steps, expected and observed results, reviewer, viewport/platform, and screenshots or observations. Never mark a skipped or unavailable check as passed.
 - Audit coverage in both directions: every source requirement has implementation and evidence, and each claimed test result actually asserts the linked behavior. Review negative cases and boundary cases as well as the happy path. Code coverage percentage does not establish requirements coverage.
 - At each phase exit, report counts by state, uncovered checks, and failures in `docs/STATUS.md`. Verify every applicable check for a grouped requirement; one passing subcase does not verify the whole row.
@@ -207,7 +207,7 @@ At the first implementation checkpoint and before final acceptance, rehearse a h
 
 ## Manual and operational acceptance
 
-- Walk through every intent success criterion in a real browser at 1280×800 and 1440×900. Compare against the Flow mockups and brand guidance; inspect every screen/action, focus, horizontal scrolling, error recovery, and chart readability. Check text contrast of at least 4.5:1 and large text/control boundaries of at least 3:1.
+- Walk through every MVP change intent success criterion in a real browser at 1280×800 and 1440×900. Compare against the Flow mockups and brand guidance; inspect every screen/action, focus, horizontal scrolling, error recovery, and chart readability. Check text contrast of at least 4.5:1 and large text/control boundaries of at least 3:1.
 - With at least 500 organizations, 500 contacts, 500 deals, and 2,000 activities in a disposable database, measure time from navigation until active tables, pipeline, and dashboard are usable. Require two seconds or less with the server running; record machine details and observed timings, and investigate misses.
 - On Mac, Linux, and Windows, verify documented dependency installation and the `npm run dev`, `npm run seed`, and `npm test` commands, loopback binding, clean process shutdown, and test isolation. Record platform gaps rather than claiming unobserved success.
 - Rehearse the documented upgrade/backup/restore procedure on disposable data, including matching the restored database to the correct code revision and preserving the failed database for diagnosis. Record schema revisions and data-integrity results; no working database is reset or used as a test fixture.
