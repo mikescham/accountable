@@ -4,6 +4,8 @@ The product specification is now the current source of product behavior in `docs
 
 Added `npm run check` for frontend formatting, ESLint rules, TypeScript, backend Ruff formatting and lint (including complexity), backend `ty`, gitleaks, and all test suites. `npm run check:quick` runs the same checks without Playwright, and `npm run format` fixes frontend and backend formatting. Frontend Vitest line coverage and backend pytest coverage each require at least 80%. On 2026-12-30, `npm run check` passed: 31 frontend tests at 80.04% line coverage, 187 Python tests at 97.24% coverage, and 28 Playwright tests. ESLint reported one React Hooks informational warning for TanStack Table's non-memoizable `useReactTable()` API; pytest reported the Starlette/httpx deprecation warning.
 
+GitHub Actions runs one `check` job on every branch push. It scans the checked-out repository with Gitleaks before installing Node and uv, then runs `npm run check` with the runner's Google Chrome. CI uses Playwright's HTML reporter so the report can be uploaded when the check fails.
+
 Lefthook now formats staged frontend and Python files before pre-commit lint, type checks and gitleaks. Codex project hooks run `npm run check:quick` at turn end, allowing one repair continuation, and block edits to `.env`. The pre-commit hook passed with a staged fixture; the Codex stop hook passed the quick check and its one-retry behavior was verified with a simulated failure. The `.env` hook rejected an `.env` patch while allowing `.env.example`.
 
 ## Review findings resolved

@@ -16,6 +16,7 @@ const browserPath =
 export default defineConfig({
   testDir: "./e2e",
   workers: 1,
+  reporter: process.env.CI ? [["html", { open: "never" }]] : "list",
   use: {
     baseURL: "http://127.0.0.1:15173",
     timezoneId: "UTC",
