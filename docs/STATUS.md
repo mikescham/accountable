@@ -2,6 +2,8 @@ The product specification is now the current source of product behavior in `docs
 
 ## Dark mode intent
 
+Created [the dark mode implementation plan](changes/dark-mode/plan.md) with files that change, phased work, risks, and unit/browser proof. It covers centralized tokens, browser-local persistence, full-interface coverage, contrast and light-mode regression review, and screenshot evidence. This increment changes documentation only; implementation and its planned verification have not started.
+
 Created [the dark mode intent](changes/dark-mode/intent.md) with the requested scope, constraints, and success criteria and reviewed it against `docs/spec.md`. Clarifications are incorporated: the toggle belongs in the persistent navigation bar, the choice persists per browser across reloads and browser restarts, and the dark palette is left to design judgment with alternatives to Midnight permitted where needed. Implementation has not started.
 
 Updated `docs/spec.md` to describe the product after dark mode is merged, using the brand skill's dark surfaces and Sea Mist text. The specification covers theme behavior, centralized color tokens, accessibility, full-page coverage, persistence testing and screenshot evidence. The application has not yet been changed. Contrast review remains necessary: the base white-on-Cerulean and white-on-Raspberry pairings fall below 4.5:1 for normal text; dark-mode tokens must adjust these pairings, and any existing light-mode use must be assessed against the requirement to preserve its appearance.
