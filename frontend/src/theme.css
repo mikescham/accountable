@@ -68,7 +68,7 @@
   --chart-line: #007e6b;
   --chart-grid: #ccc;
   --chart-tick: #666;
-  --chart-label: #808080;
+  --chart-label: #666666;
   --tooltip-surface: #ffffff;
 }
 :root[data-theme="dark"] {

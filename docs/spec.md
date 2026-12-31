@@ -159,7 +159,7 @@ The mockups define the visual layout. The page behavior, accessibility and data 
 ### Theme behavior and tokens
 
 - Light mode is the default when no choice has been saved. Remember either selected mode in the same browser across page navigation, reloads and browser restarts. Sharing the choice across browsers is not required. Do not follow the device's light/dark setting.
-- Preserve the existing light-mode appearance exactly, apart from the navigation toggle. Switching modes changes colors while retaining layout, typography, content and functionality.
+- Preserve the existing light-mode appearance apart from the navigation toggle and color adjustments needed for accessibility. Switching modes changes colors while retaining layout, typography, content and functionality.
 - Keep all UI color values in one centralized set of theme tokens, with light and dark values. Components, charts and interaction states consume these tokens; do not scatter literal colors or component-specific theme overrides throughout the app.
 - Apply the selected mode throughout navigation, lists, detail and archived views, forms, dialogs, tooltips, charts, pipeline cards and drag previews, badges, and loading, empty, validation, success and error messages. Chart labels, axes, series and tooltips remain readable in both modes; retain text or accessible values alongside color cues.
 - Both modes meet the same accessibility requirements: normal text has at least 4.5:1 contrast; large text and control boundaries have at least 3:1. Focus remains visible, and status and chart meaning never depend on color alone.

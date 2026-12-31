@@ -18,7 +18,7 @@ At 1280px, the light dashboard and pipeline match their baselines outside the ne
 
 Ratios below use the final CSS token values and WCAG relative luminance. Dark primary text on the page is **11.24:1** and on black panels **14.44:1**. Dark muted text on panels is **12.47:1**, links **12.96:1**, error text on its alert surface **7.73:1**, chart labels **14.44:1**, and navigation text **14.44:1**. Dark primary button text on Sea Green is **8.66:1**. The control border on black is above 3:1. Automated axe checks passed for the rendered views and dialogs.
 
-The pre-existing light Recharts value labels use `#808080` on white, **3.95:1**, below the 4.5:1 normal-text target. This is unresolved because changing those labels would change the existing light appearance, which the intent explicitly requires preserving. Other measured light pairs include primary text on page **10.91:1**, muted text on panels **6.26:1**, links on panels **5.17:1**, and chart ticks on panels **5.74:1**. Axe reported no violations in its covered light views, but it does not establish the SVG value-label contrast.
+The light Recharts value labels now use `#666666` on white, **5.74:1**, meeting the 4.5:1 normal-text target. The saved screenshots predate this color adjustment. Other measured light pairs include primary text on page **10.91:1**, muted text on panels **6.26:1**, links on panels **5.17:1**, and chart ticks on panels **5.74:1**. Axe reported no violations in its covered light views, but it does not establish the SVG value-label contrast.
 
 ## Commands
 
