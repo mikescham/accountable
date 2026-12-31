@@ -1,5 +1,9 @@
 The product specification is now the current source of product behavior in `docs/spec.md`. The original MVP change intent and plan are retained in `docs/changes/mvp/` as change history.
 
+## Dark mode intent
+
+Created [the dark mode intent](changes/dark-mode/intent.md) with the requested scope, constraints, and success criteria and reviewed it against `docs/spec.md`. Clarifications are incorporated: the toggle belongs in the persistent navigation bar, the choice persists per browser across reloads and browser restarts, and the dark palette is left to design judgment with alternatives to Midnight permitted where needed. Implementation has not started.
+
 ## Quality checks
 
 Added `npm run check` for frontend formatting, ESLint rules, TypeScript, backend Ruff formatting and lint (including complexity), backend `ty`, gitleaks, and all test suites. `npm run check:quick` runs the same checks without Playwright, and `npm run format` fixes frontend and backend formatting. Frontend Vitest line coverage and backend pytest coverage each require at least 80%. On 2026-12-30, `npm run check` passed: 31 frontend tests at 80.04% line coverage, 187 Python tests at 97.24% coverage, and 28 Playwright tests. ESLint reported one React Hooks informational warning for TanStack Table's non-memoizable `useReactTable()` API; pytest reported the Starlette/httpx deprecation warning.
