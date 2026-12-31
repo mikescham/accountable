@@ -25,3 +25,5 @@ The pre-existing light Recharts value labels use `#808080` on white, **3.95:1**,
 Focused frontend unit tests and the new theme and accessibility Playwright tests passed during implementation. `npm run check` was run after the screenshot server was stopped; its final result is recorded below.
 
 **Full check:** passed. Frontend: 37 unit tests, 80.96% line coverage. Backend: 187 tests, 97.24% coverage. Browser: 34 tests passed, including the theme, accessibility and existing local-resource checks. Formatting, lint, complexity, type and secret checks passed; ESLint retained its existing nonblocking TanStack Table compiler warning.
+
+On December 31, 2026, `npm run check` passed again with the same test counts and coverage. The restricted sandbox stalled the FastAPI test client before its first assertion; the full run completed with broader process permissions. Afterward, Playwright recaptured the eight final dashboard and pipeline images at 1280×800 and 1440×900 using a disposable seeded database, fixed June 12, 2026 UTC time, and loaded local fonts. The pipeline image files were byte-identical to their previous versions; the four dashboard images were refreshed.

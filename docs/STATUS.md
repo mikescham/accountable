@@ -4,6 +4,8 @@ The product specification is now the current source of product behavior in `docs
 
 Implemented the [dark mode plan](changes/dark-mode/plan.md) in phased work: captured light baselines; added browser-local preference initialization and a shared accessible toggle; centralized light and dark colors in CSS tokens and themed charts, forms, tables, dialogs, messages, cards and previews; then added unit and end-to-end proof. Saved dashboard and pipeline screenshots at both desktop sizes in [dark mode evidence](changes/dark-mode/evidence.md). A real Chromium profile restart retained both dark and light choices. `npm run check` passed with 37 frontend tests, 187 Python tests and 34 browser tests, including both-mode accessibility audits. The pre-existing light chart value labels remain at 3.95:1 contrast on white; preserving their appearance conflicts with the 4.5:1 normal-text target and is recorded in the evidence.
 
+Re-ran `npm run check` on December 31, 2026: all gates passed with the same test counts. Refreshed the eight requested Playwright screenshots at both desktop sizes using disposable seeded data; details are in the dark mode evidence.
+
 ## Dark mode intent
 
 Created [the dark mode implementation plan](changes/dark-mode/plan.md) with files that change, phased work, risks, and unit/browser proof. It covers centralized tokens, browser-local persistence, full-interface coverage, contrast and light-mode regression review, and screenshot evidence. This increment changes documentation only; implementation and its planned verification have not started.
