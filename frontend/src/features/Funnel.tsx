@@ -5,7 +5,12 @@ export function Funnel({ stages }: { stages: FunnelStage[] }) {
   const heights = stages.map(
     (stage) => 28 + (stage.value_cents / maximum) * 68,
   );
-  const colors = ["#06d6a0", "#ffc145", "#f78c6b", "#118ab2"];
+  const colors = [
+    "var(--primary)",
+    "var(--marigold)",
+    "var(--coral)",
+    "var(--info)",
+  ];
   return (
     <div className="flow-funnel">
       <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">

@@ -4,7 +4,11 @@ import { fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import App, { formatMoney, formatMonth, formatRevenue, State } from "./App";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  window.localStorage.clear();
+  delete document.documentElement.dataset.theme;
+});
 
 test("NAV-01 dashboard shows charts, tasks, history, and completes a follow-up", async () => {
   const request = vi.fn().mockImplementation(async (_url, init) => ({
@@ -74,6 +78,12 @@ test("NAV-01 dashboard shows charts, tasks, history, and completes a follow-up",
   expect(
     screen.getByText("Moved from Proposal to Negotiation"),
   ).toBeInTheDocument();
+  expect(screen.getByText("2026-05: $250.00")).toBeInTheDocument();
+  const toggle = screen.getByRole("button", { name: "Dark mode" });
+  expect(toggle).toHaveAttribute("aria-pressed", "false");
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByText("Call back")).toBeInTheDocument();
   expect(screen.getByText("2026-05: $250.00")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Mark Call back done" }));
   await waitFor(() =>

@@ -16,6 +16,7 @@ import {
   RecordForm,
   Records,
 } from "./Records";
+import { selectTheme } from "../theme";
 
 function renderRecordForm(kind: "organizations" | "contacts" | "deals") {
   const queryClient = new QueryClient({
@@ -33,6 +34,8 @@ function renderRecordForm(kind: "organizations" | "contacts" | "deals") {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  window.localStorage.clear();
+  delete document.documentElement.dataset.theme;
 });
 
 test("editing activity description preserves the exact occurrence timestamp", async () => {
@@ -68,16 +71,14 @@ test("editing activity description preserves the exact occurrence timestamp", as
 });
 
 test("NAV-06 failed save keeps entered fields and displays the server error", async () => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn().mockResolvedValue({
-      ok: false,
-      json: async () => ({
-        message: "Name already used",
-        fields: { name: "Choose another name" },
-      }),
+  const fetchMock = vi.fn().mockResolvedValue({
+    ok: false,
+    json: async () => ({
+      message: "Name already used",
+      fields: { name: "Choose another name" },
     }),
-  );
+  });
+  vi.stubGlobal("fetch", fetchMock);
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -100,6 +101,11 @@ test("NAV-06 failed save keeps entered fields and displays the server error", as
   expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe(
     "Kept name",
   );
+  selectTheme("dark");
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  expect(screen.getByRole("alert")).toHaveTextContent("Name already used");
+  expect(screen.getByLabelText("Name")).toHaveValue("Kept name");
+  expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
 test("NAV-04 cancelling archive makes no mutation and explains the effect", async () => {

@@ -23,6 +23,7 @@ import { Records, Detail } from "./features/Records";
 import { Pipeline } from "./features/Pipeline";
 import { Funnel } from "./features/Funnel";
 import { NavIcon } from "./features/NavIcon";
+import { ThemeToggle } from "./ThemeToggle";
 import "./styles.css";
 
 const client = new QueryClient({
@@ -130,21 +131,39 @@ function Dashboard() {
                       data={d.won_months}
                       margin={{ top: 20, right: 5, left: 5, bottom: 0 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="month" tickFormatter={formatMonth} />
+                      <CartesianGrid
+                        stroke="var(--chart-grid)"
+                        strokeDasharray="3 3"
+                      />
+                      <XAxis
+                        dataKey="month"
+                        tickFormatter={formatMonth}
+                        tick={{ fill: "var(--chart-tick)" }}
+                        axisLine={{ stroke: "var(--chart-tick)" }}
+                        tickLine={{ stroke: "var(--chart-tick)" }}
+                      />
                       <YAxis hide />
-                      <Tooltip formatter={formatMoney} />
+                      <Tooltip
+                        formatter={formatMoney}
+                        contentStyle={{
+                          background: "var(--tooltip-surface)",
+                          color: "var(--ink)",
+                          borderColor: "var(--control-border)",
+                        }}
+                        cursor={{ fill: "var(--row-hover)" }}
+                      />
                       <Bar
                         isAnimationActive={false}
                         dataKey="value_cents"
                         name="Revenue"
-                        fill="#118AB2"
+                        fill="var(--info)"
                         radius={[5, 5, 0, 0]}
                       >
                         <LabelList
                           dataKey="value_cents"
                           position="top"
                           formatter={formatRevenue}
+                          fill="var(--chart-label)"
                         />
                       </Bar>
                     </BarChart>
@@ -168,22 +187,43 @@ function Dashboard() {
                       data={d.won_months}
                       margin={{ top: 20, right: 8, left: 8, bottom: 0 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="month" tickFormatter={formatMonth} />
+                      <CartesianGrid
+                        stroke="var(--chart-grid)"
+                        strokeDasharray="3 3"
+                      />
+                      <XAxis
+                        dataKey="month"
+                        tickFormatter={formatMonth}
+                        tick={{ fill: "var(--chart-tick)" }}
+                        axisLine={{ stroke: "var(--chart-tick)" }}
+                        tickLine={{ stroke: "var(--chart-tick)" }}
+                      />
                       <YAxis
                         hide
                         allowDecimals={false}
                         domain={[0, "dataMax + 1"]}
                       />
-                      <Tooltip />
+                      <Tooltip
+                        contentStyle={{
+                          background: "var(--tooltip-surface)",
+                          color: "var(--ink)",
+                          borderColor: "var(--control-border)",
+                        }}
+                        cursor={{ stroke: "var(--chart-grid)" }}
+                      />
                       <Line
                         isAnimationActive={false}
                         dataKey="count"
                         name="Deals won"
-                        stroke="#007e6b"
+                        stroke="var(--chart-line)"
                         strokeWidth={3}
+                        dot={{ fill: "var(--surface)" }}
                       >
-                        <LabelList dataKey="count" position="top" />
+                        <LabelList
+                          dataKey="count"
+                          position="top"
+                          fill="var(--chart-label)"
+                        />
                       </Line>
                     </LineChart>
                   </ResponsiveContainer>
@@ -298,6 +338,7 @@ export function Shell() {
             </NavLink>
           ))}
         </nav>
+        <ThemeToggle />
       </header>
       <main>
         <Routes>
