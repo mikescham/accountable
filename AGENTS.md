@@ -18,3 +18,5 @@ Run `npm test` from the repository root to run the runner, frontend unit, Python
 Run `npm run check` from the repository root for formatting, lint, complexity, type, secret, coverage, and full test checks. Use `npm run check:quick` to omit end-to-end browser tests.
 
 `npm install` installs the Lefthook pre-commit hook. Codex project hooks check `npm run check:quick` at turn end and block `.env` edits; review and trust them in `/hooks` when prompted.
+
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
