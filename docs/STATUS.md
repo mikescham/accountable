@@ -10,6 +10,10 @@ Re-ran `npm run check` on December 31, 2026: all gates passed with the same test
 
 Reviewed the dark mode findings and verification evidence against `docs/IMPROVE.md`. The chart-label contrast issue occurred once in the available record; axe did not detect the SVG contrast failure. The improvement process now calls for examining gaps in automated checks and identifying evidence that predates a fix.
 
+## Project subagents
+
+Configured Luna-powered reviewer and UI-check subagents in `.codex/`. The reviewer is read-only; the UI checker uses Playwright and saves screenshots to the ignored `.playwright-mcp/` directory.
+
 ## Quality checks
 
 Added `npm run check` for frontend formatting, ESLint rules, TypeScript, backend Ruff formatting and lint (including complexity), backend `ty`, gitleaks, and all test suites. `npm run check:quick` runs the same checks without Playwright, and `npm run format` fixes frontend and backend formatting. Frontend Vitest line coverage and backend pytest coverage each require at least 80%. On 2026-12-30, `npm run check` passed: 31 frontend tests at 80.04% line coverage, 187 Python tests at 97.24% coverage, and 28 Playwright tests. ESLint reported one React Hooks informational warning for TanStack Table's non-memoizable `useReactTable()` API; pytest reported the Starlette/httpx deprecation warning.

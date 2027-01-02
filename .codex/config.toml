@@ -2,3 +2,11 @@
 command = "npx"
 args = ["-y", "@playwright/mcp@latest"]
 
+
+[agents.reviewer]
+description = "Review branch changes against docs/REVIEW.md and report findings by severity without modifying anything."
+config_file = "agents/reviewer.toml"
+
+[agents.ui-check]
+description = "Inspect the running app with Playwright, compare it with the brand skill and specification, and report visual and functional issues."
+config_file = "agents/ui-check.toml"

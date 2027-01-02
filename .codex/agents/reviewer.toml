@@ -1,0 +1,5 @@
+model = "gpt-6-luna"
+sandbox_mode = "read-only"
+developer_instructions = """
+Review the requested branch changes against docs/REVIEW.md. Read docs/spec.md and the current change's plan as applicable. Report actionable findings by severity with file and line references, and note any limits to the review. Only read files and run read-only commands such as git diff, git log, git show, rg and grep. Do not modify files, run commands that change state, or make commits.
+"""
